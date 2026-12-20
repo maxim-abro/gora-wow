@@ -113,19 +113,8 @@ function J.snapshot()
         stats = {}, gear = {}, talents = {}, played = J.played, playedLevel = J.playedLevel,
         playedAt = J.playedAt, rested = GetXPExhaustion and J.read(GetXPExhaustion()) or nil,
     }
-    for k, v in pairs(J.gear or {}) do snap.gear[k] = v end
     for k, v in pairs(J.talents or {}) do snap.talents[k] = v end
-    J.try("stats", function()
-        for i = 1, 5 do
-            local base, effective = UnitStat("player", i)
-            snap.stats[i] = { base = J.read(base), effective = J.read(effective) }
-        end
-        snap.health = J.read(UnitHealthMax("player"))
-        if UnitArmor then
-            local _, armor = UnitArmor("player")
-            snap.armor = J.read(armor)
-        end
-    end)
+    J.try("armory", J.armory, snap)
     return snap
 end
 
@@ -163,7 +152,7 @@ function J.begin(reload)
     local s = {
         id = id, session = reload and prev and prev.session or id,
         startedAt = start, reload = reload, build = build, version = version, locale = GetLocale(),
-        events = {}, route = {}, errors = {}, xpGained = 0, quests = 0, deaths = 0,
+        events = {}, route = {}, maps = {}, errors = {}, xpGained = 0, quests = 0, deaths = 0,
     }
     J.segment, c.segments[#c.segments + 1] = s, s
     J.bucket = 0

@@ -1,0 +1,254 @@
+.top { gap: clamp(16px, 2vw, 36px) }
+.sections { display: flex; align-self: stretch; margin-right: auto }
+.sections a {
+  display: flex; align-items: center; gap: 10px; padding: 3px 16px 0; border-bottom: 3px solid transparent;
+  color: #dec7a0; text-shadow: 0 2px 3px black; font: 700 20px/1.1 var(--title);
+}
+.sections .game-icon { width: 23px; height: 23px }
+.sections a:hover, .sections a[aria-current] {
+  background: linear-gradient(transparent, #e59b3c23); border-color: #edb556; color: #ffda84;
+}
+.preview { display: inline-flex; align-items: center }
+.route-link { color: #792804; text-decoration: underline; text-underline-offset: 3px }
+.route-link:hover { color: #a3210a }
+.explorer { padding-top: 30px }
+.tabs button > span:not(.game-icon) { font-size: 14px; color: #ebd1af }
+.armory, .atlas { padding: 5px }
+.identity, .atlas-head, .caption { display: flex; gap: 18px; align-items: center; padding: 16px 22px }
+.identity h2, .atlas-head h2, .attributes h3 { color: var(--gold); text-shadow: 0 2px 3px #000 }
+.identity h2 { font-size: 36px }
+.identity small { font: 700 16px 'PT Sans', sans-serif; color: #ffc965; margin-left: 5px }
+.identity p { font-size: 15px; color: #deccaf }
+.experience { margin-left: auto; width: min(31%, 300px) }
+.experience p { display: flex; justify-content: space-between; margin-bottom: 6px }
+.identity > div { min-width: 0; overflow-wrap: anywhere }
+.experience b { color: #f9e3ff }
+.experience div {
+  padding: 2px; border-radius: 4px; background: #140f1b; border: 1px solid #a47742;
+  box-shadow: 0 2px 3px #100906;
+}
+.experience i {
+  display: block; height: 8px; border-radius: 2px;
+  background: linear-gradient(#d09cff, #aa5aeb 45%, #6828b2 55%, #9c58f8);
+}
+.caption { justify-content: space-between; flex-wrap: wrap; font-size: 14px; color: #cbb08d; padding-block: 12px; gap: 4px 18px }
+.equipment, .atlas-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) 26%;
+  border-block: 1px solid #98703c; background: #130f0a99;
+}
+.dressing {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 31% 1fr 31%;
+  min-width: 0; padding: 18px 20px 16px; background: #13171a center top / cover;
+}
+.dressing::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #090908e6, #0d0e0e96 24%, transparent 42% 58%, #0d0e0e96 76%, #090908e6),
+    linear-gradient(transparent 62%, #070909d9);
+  box-shadow: inset 0 1px 14px #000a;
+}
+.dressing figure {
+  position: absolute; inset: 3% 29% 14%; margin: 0; display: flex; flex-direction: column;
+  text-align: center; z-index: -1; color: #e0d4c2; font-size: 13px; text-shadow: 0 2px 3px #000;
+}
+.dressing img { flex: 1; min-height: 0; width: 100%; object-fit: contain; filter: drop-shadow(0 5px 15px #0007) }
+.gear { display: grid; gap: 11px; grid-auto-rows: 1fr; min-width: 0 }
+.gear.right { grid-column: 3 }
+.gear.weapons {
+  grid-column: 1/-1; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 16px;
+  padding-top: 14px; border-top: 1px solid #b78a5059;
+}
+[data-quality] { --rarity: #f8f6e8 }
+[data-quality="0"] { --rarity: #b6b3ae }
+[data-quality="2"] { --rarity: #52ed4c }
+[data-quality="3"] { --rarity: #55abff }
+[data-quality="4"] { --rarity: #c373ff }
+[data-quality="5"] { --rarity: #ff8e25 }
+[data-quality="6"] { --rarity: #f1ce7b }
+[data-quality="7"] { --rarity: #0cf }
+.slot { text-align: left; min-width: 0; gap: 12px; line-height: 1.14; color: var(--rarity); text-shadow: 0 2px 3px #000, 0 1px 5px #000 }
+.right .slot { flex-direction: row-reverse; text-align: right }
+.slot .game-icon, .item-name .game-icon {
+  width: 45px; height: 45px; border: 2px solid currentColor;
+  box-shadow: 0 0 0 1px #0e0807, inset 0 0 5px #0a0503, 0 2px 7px #000;
+}
+.slot-text { overflow-wrap: anywhere; min-width: 0 }
+.slot strong { display: block; font-size: 16px }
+.slot small { font-size: 14px; color: #d3c8b3 }
+.slot:disabled { cursor: default }
+.slot:disabled .game-icon { filter: grayscale(1) sepia(.65) brightness(.53); border-color: #b09775; opacity: .8 }
+.slot:disabled small { color: #b2a898 }
+.slot:enabled:hover .game-icon { box-shadow: 0 0 10px currentColor; filter: brightness(1.2) }
+.slot:enabled:hover strong { text-decoration: underline }
+.attributes { border-left: 1px solid #947046; padding: 23px; background: #110b06a1 }
+.attributes h3 { font-size: 27px }
+.form-name { color: #caba9c; margin-top: 4px; font-size: 15px }
+.attributes dl, .possessions { margin: 17px 0 0; padding: 13px 0 0; border-top: 1px solid #86623694 }
+.attributes dl div, .possessions p:first-child { display: flex; justify-content: space-between; line-height: 1.8; gap: 10px }
+.attributes dd { margin: 0; font-weight: 700; color: #ffda8f; font-variant-numeric: tabular-nums }
+.possessions { font-size: 15px; color: #e4c087 }
+.possessions p + p { color: #cfbda4; margin-top: 3px }
+.tooltip {
+  border-radius: 6px; border: 2px solid #918775; box-shadow: inset 0 0 0 2px #0b0a15;
+  padding: 24px; color: #f9f4e3; background: linear-gradient(#17172a, #070a16);
+}
+.item-dialog { width: min(380px, 94vw) }
+.item-name { display: flex; align-items: center; gap: 14px; margin: 0 16px 15px 0; color: var(--rarity) }
+.item-name h3 { font: 700 21px/1.1 'PT Sans', sans-serif; overflow-wrap: anywhere }
+.tooltip .bonus { color: #42f247 }
+.tooltip .ilvl { color: #ffce49 }
+.tooltip small { display: block; color: #b4b1b8; margin-top: 13px }
+
+/* Zone atlas */
+.atlas-head { padding-block: 17px }
+.atlas-head .game-icon { width: 38px; height: 38px }
+.atlas-head label { display: flex; align-items: center; gap: 14px; min-width: 0 }
+.session-picker { margin-left: auto; font-size: 15px; color: #d7bc91 }
+.atlas-head select {
+  max-width: 100%; cursor: pointer; border: 1px solid #9a7649; border-radius: 4px;
+  color: #ffe2aa; background-color: #19100b; font: inherit; padding: 7px 10px;
+}
+.atlas-head option { background: #271d11; font: 16px 'PT Sans', sans-serif }
+.zone-picker select { width: 100%; text-overflow: ellipsis; border: none; background-color: transparent; padding-left: 0; color: var(--gold); font: 700 32px/1 var(--title) }
+.atlas-body { grid-template-columns: minmax(0, 1fr) 29% }
+.map-message { text-align: center; color: #dfc79e; padding: 90px 20px; background: #10080370 }
+.map-message h3 { color: var(--gold); margin-bottom: 15px }
+.map-message code { color: var(--gold) }
+.map-message button { display: inline }
+.map-message p { margin: 0 auto; max-width: 440px }
+.viewport { position: relative }
+.scroll-map { aspect-ratio: 3/2; overflow: auto; background-color: #7e6043; scrollbar-color: #856733 #1b0f09 }
+.terrain {
+  position: relative; width: 100%; aspect-ratio: 3/2; isolation: isolate; overflow: hidden;
+  background: linear-gradient(#42260550 1px, transparent 1px) 0 0/10% 10%,
+    linear-gradient(90deg,#42260550 1px,transparent 1px) 0 0/10% 10%, #deb677 url('/wow/paper.jpg') center/cover;
+  background-blend-mode: normal, normal, soft-light;
+}
+.terrain.zoom { width: 200% }
+.terrain.zoom .pin .game-icon { width: 30px; height: 30px }
+.terrain img, .terrain svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.terrain path { fill: none; stroke: #ffe675; stroke-linejoin: round; stroke-linecap: round; stroke-width: 3; vector-effect: non-scaling-stroke }
+.terrain .outline { stroke: #692400; stroke-width: 6 }
+.pin, .pointer {
+  position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
+  box-shadow: 0 2px 5px #000a; border: 2px solid #411c08;
+}
+.pin .game-icon { width: 30px; height: 30px; border: 2px solid #f4c778; border-radius: 50%; box-shadow: none }
+.pin:hover, .pin:focus-visible, .pin[aria-pressed=true] { z-index: 1; box-shadow: 0 0 0 3px #fff4ad, 0 0 14px #43190a }
+.pin b { position: absolute; left: 60%; top: -9px; font-size: 12px; color: #fff3ca; padding: 0 5px; background: #682709; border-radius: 12px }
+.pointer {
+  width: 16px; height: 16px; background: #7aeaff; border: 3px solid #164273; pointer-events: none;
+  box-shadow: 0 0 0 2px #fff, 0 0 9px 3px #004377;
+}
+.magnify { z-index: 2; position: absolute; bottom: 12px; right: 12px; width: 35px; height: 35px; background: var(--hide); border: 1px solid #f2bf75; color: var(--gold); justify-content: center; font-size: 24px; border-radius: 4px }
+.playback { display: flex; gap: 16px; align-items: center; padding: 13px 18px; font-size: 16px; color: #f9d692; font-variant-numeric: tabular-nums }
+.playback input { min-width: 0; flex: 1; accent-color: #e6b866; cursor: pointer }
+.playback .ruby { min-width: 39px; height: 34px; padding: 0; font-size: 14px }
+.playback .ruby:disabled { filter: grayscale(1); cursor: default }
+.stops { min-height: 0; display: flex; flex-direction: column; padding: 22px 18px 13px; border-left: 3px solid #69431e }
+.stops h3 { font-size: 30px; margin-bottom: 10px; padding-left: 6px }
+.stops ol { overflow-y: auto; position: relative; flex: 1 1 0; height: 0; scrollbar-color: #87502f #d7b16b; scrollbar-width: thin }
+.stops li { border-top: 1px solid #76472a52 }
+.stops button { text-align: left; width: 100%; padding: 12px 8px; gap: 14px; font-weight: 700; line-height: 1.23; overflow-wrap: anywhere }
+.stops button:hover, .stops button[aria-pressed=true] { background: #a0501327; color: #74230a }
+.stops button:focus-visible { outline-offset: -2px; outline-color: #633708 }
+.stops .game-icon { width: 33px; height: 33px; box-shadow: 0 0 0 2px #603919, 0 2px 6px #40211185 }
+.stops time { display: block; font-size: 14px; font-weight: 400; color: #734422; margin-bottom: 3px }
+
+@media (min-width: 1000px) and (max-height: 950px) {
+  .explorer { padding-top: 21px }
+  .explorer .tools { margin-bottom: 12px }
+  .identity, .atlas-head { padding-block: 10px }
+  .dressing { padding-block: 14px }
+  .gear { gap: 8px; grid-auto-rows: auto }
+  .gear.weapons { padding-top: 10px; margin-top: 12px }
+  .attributes dl, .possessions { margin-top: 11px; padding-top: 9px }
+  .attributes dl div { line-height: 1.65 }
+}
+@media (max-width: 1180px) {
+  .brand { gap: 10px; font-size: 20px }
+  .brand img { width: 86px; height: 74px }
+  .sections a { padding-inline: 10px; font-size: 18px }
+  .top .ruby { min-width: 0; padding: 9px 13px }
+  .top .ruby span { display: none }
+  .dressing { padding: 15px; grid-template-columns: 32% 1fr 32% }
+  .slot { gap: 9px }
+  .slot strong { font-size: 15px }
+  .slot .game-icon { width: 38px; height: 38px }
+  .attributes, .stops { padding-inline: 15px }
+  .attributes h3 { font-size: 25px }
+}
+@media (max-width: 1040px) {
+  .sections .game-icon { display: none }
+  .equipment { grid-template-columns: minmax(0, 1fr) }
+  .attributes { border: 0; border-top: 1px solid #947046; padding: 16px 21px }
+  .attributes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px }
+  .attributes h3, .attributes p, .possessions { grid-column: 1/-1 }
+  .attributes dl { margin-top: 12px }
+  .possessions { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap }
+  .atlas-body { grid-template-columns: minmax(0, 1fr) 31% }
+  .stops button { font-size: 15px; padding: 9px 4px; gap: 10px }
+  .stops .game-icon { width: 27px; height: 27px }
+}
+@media (max-width: 940px) {
+  .top { flex-wrap: wrap; height: auto; gap: 0 15px; padding-top: 3px }
+  .brand img { margin-top: 0; height: 66px }
+  .sections { width: 100%; justify-content: center; order: 4; border-top: 1px solid #b9834240 }
+  .sections a { height: 49px; padding-inline: 21px }
+  .sections .game-icon { display: block; width: 21px; height: 21px }
+  .atlas-body { grid-template-columns: minmax(0, 1fr) }
+  .stops { padding: 16px; border: 0; border-top: 2px solid #794e1f }
+  .stops ol { flex: auto; max-height: 320px; height: auto }
+  .stops button { padding: 10px 6px; gap: 14px; font-size: 16px }
+  .stops h3 { font-size: 25px }
+  .atlas-head { gap: 12px; padding: 11px 14px }
+  .session-picker > span { display: none }
+}
+@media (max-width: 740px) {
+  .explorer { padding-top: 16px }
+  .explorer .tools { font-size: 13px; gap: 5px 12px; margin-bottom: 12px }
+  .explorer .tabs button > span:not(.game-icon) { display: none }
+  .identity, .atlas-head { flex-wrap: wrap; gap: 10px 13px; padding: 13px }
+  .identity h2 { font-size: 29px }
+  .identity p { font-size: 14px }
+  .identity .game-icon, .atlas-head .game-icon { width: 35px; height: 35px }
+  .experience { width: 100% }
+  .experience p { margin-bottom: 3px }
+  .experience i { height: 6px }
+  .dressing { padding: 12px; grid-template-columns: auto 1fr auto }
+  .dressing figure { inset: 3% 12% 18% }
+  .dressing::before { background: linear-gradient(transparent 65%, #070909d9) }
+  .gear { gap: 9px }
+  .gear.weapons { display: flex; justify-content: center; gap: 22px; margin-top: 11px; padding-top: 11px }
+  .slot .game-icon { width: 43px; height: 43px }
+  .slot-text { display: none }
+  .attributes { display: block; padding: 18px 14px }
+  .attributes h3, .form-name { display: block }
+  .form-name { margin-left: 0 }
+  .attributes dl { display: block; width: auto; padding: 10px 0 0 }
+  .attributes dl div { line-height: 1.6 }
+  .possessions { gap: 0 12px }
+  .atlas-head h2, .zone-picker select { font-size: 26px; padding-block: 0 }
+  .zone-picker { max-width: calc(100% - 49px) }
+  .session-picker { width: 100% }
+  .session-picker select { width: 100%; font-size: 14px }
+  .pin .game-icon { height: 22px; width: 22px }
+  .pointer { width: 12px; height: 12px; border-width: 2px }
+  .magnify { width: 29px; height: 29px; right: 7px; bottom: 7px }
+  .playback { padding: 10px; gap: 9px; font-size: 14px }
+  .caption { padding: 11px 12px; font-size: 13px }
+}
+@media (max-width: 640px) {
+  .top { gap: 0 10px }
+  .brand { gap: 7px }
+  .brand img { width: 72px; height: 58px }
+  .top .ruby { padding: 7px 10px }
+  .sections a { font-size: 17px; padding: 3px 11px 0; gap: 8px; height: 44px }
+  .sections .game-icon { width: 18px; height: 18px }
+  .explorer .tools > :first-child { width: 100% }
+  .explorer .tools .text-button:last-child { margin-left: auto }
+}
+@media (max-width: 420px) {
+  .sections a { padding-inline: 8px }
+  .sections .game-icon { display: none }
+  .sections { justify-content: space-around }
+}

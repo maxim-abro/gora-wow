@@ -1,4 +1,44 @@
-export type Moment = {
+export type GearItem = {
+  id: number
+  link?: string
+  name?: string
+  quality?: number
+  level?: number
+  required?: number
+  kind?: string
+  subtype?: string
+  texture?: number
+  durability?: number
+  durabilityMax?: number
+  bonuses?: Record<string, number>
+}
+
+export type Snapshot = {
+  level: number
+  money?: number
+  form?: number
+  formName?: string
+  zone?: string
+  subzone?: string
+  xp?: number
+  cap?: number
+  health?: number
+  armor?: number
+  resource?: string
+  power?: number
+  attack?: number
+  crit?: number
+  dodge?: number
+  parry?: number
+  gear?: Record<number, GearItem>
+  stats?: Record<number, { base?: number, effective?: number }>
+}
+
+export type Position = { map: number, x: number, y: number }
+export type RoutePoint = Position & { t: number, start?: boolean }
+export type RouteData = { route: RoutePoint[], maps: Record<number, string> }
+
+export type Moment = Partial<Position> & {
   kind: string
   t: number
   level?: number
@@ -32,6 +72,7 @@ export type Session = {
   zone?: string
   forms: Record<string, number>
   highlights: Moment[]
+  armory?: Snapshot & { race?: string, realm?: string, faction?: string }
 }
 
 export type Chronicle = {

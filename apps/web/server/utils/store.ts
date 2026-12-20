@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseSave, type Segment } from './savedVariables.ts'
-import type { Chronicle, Session } from '../../shared/journal.ts'
+import type { Chronicle, RouteData, Session } from '../../shared/journal.ts'
 
 function collect(db: DatabaseSync, file: string) {
   const stamp = statSync(file)
@@ -48,7 +48,9 @@ function addFormTimes(s: Segment, session: Session) {
 
 function sessions(db: DatabaseSync) {
   const result = new Map<string, Session>()
-  const rows = db.prepare(`SELECT s.guid, p.name, p.class, s.content
+  const latest = new Map<string, Session>()
+  const rows = db.prepare(`SELECT s.guid, p.name, p.class, s.content,
+      p.content ->> 'race' AS race, p.content ->> 'realm' AS realm, p.content ->> 'faction' AS faction
     FROM segments s JOIN profiles p ON p.guid=s.guid
     ORDER BY s.started, s.rowid`)
   for (const row of rows.iterate()) {
@@ -71,10 +73,26 @@ function sessions(db: DatabaseSync) {
     session.points += s.route.length
     session.events += s.events.length
     session.warnings += Object.values(s.errors || {}).reduce((a, b) => a + b, 0)
-    session.highlights.push(...s.events.filter(e => highlights.has(e.kind)))
+    for (const e of s.events) {
+      if (!highlights.has(e.kind)) continue
+      // Level-up events contain their own inventory snapshot. Keep the timeline compact.
+      const { snapshot, ...moment } = e as typeof e & { snapshot?: unknown }
+      session.highlights.push(moment)
+    }
+    const previous = latest.get(session.character)
+    if (!previous || session.end >= previous.end) {
+      if (previous) delete previous.armory
+      session.armory = {
+        ...s.final,
+        race: row.race ? String(row.race) : undefined,
+        faction: row.faction ? String(row.faction) : undefined,
+        realm: row.realm ? String(row.realm) : undefined,
+      }
+      latest.set(session.character, session)
+    }
     result.set(id, session)
   }
-  return Array.from(result.values()).sort((a, b) => b.end - a.end)
+  return Array.from(result.values()).reverse().sort((a, b) => b.end - a.end)
 }
 
 export function readChronicle(
@@ -106,6 +124,28 @@ export function readChronicle(
       }
     }
     return { installed, files, failed, sessions: syncOnly ? [] : sessions(db) }
+  } finally {
+    db.close()
+  }
+}
+
+// Read the selected path only when opening the map. A reload starts a new line.
+export function readRoute(id: string, dir = resolve(process.env.GORA_WOW_DATA || '.data')): RouteData | undefined {
+  const file = join(dir, 'chronicle.sqlite')
+  if (!existsSync(file)) return
+  const db = new DatabaseSync(file, { readOnly: true })
+  try {
+    const rows = db.prepare(`SELECT content FROM segments WHERE guid=? AND session=? ORDER BY started, rowid`)
+    const data: RouteData = { route: [], maps: Object.create(null) }
+    let found = false
+    for (const row of rows.iterate(id.slice(0, id.indexOf('/')), id.slice(id.indexOf('/') + 1))) {
+      const segment: Segment = JSON.parse(String(row.content))
+      found = true
+      Object.assign(data.maps, segment.maps)
+      if (segment.route[0]) segment.route[0].start = true
+      data.route.push(...segment.route)
+    }
+    if (found) return data
   } finally {
     db.close()
   }

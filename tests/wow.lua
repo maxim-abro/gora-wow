@@ -50,6 +50,17 @@ function UnitXP() return xp end
 function UnitXPMax() return 1000 end
 function GetXPExhaustion() return 50 end
 function UnitStat() return 39, 43 end
+function UnitArmor() return 540, 610 end
+function UnitPowerType() if class == "DRUID" then return 0,"MANA" else return 1,"RAGE" end end
+function UnitPowerMax(_, kind) return kind == 0 and 890 or 100 end
+function UnitAttackPower() return 100, 25, -5 end
+function GetCritChance() return 7.5 end
+function GetDodgeChance() error("unavailable") end
+function GetInventoryItemDurability() return 33, 54 end
+C_Item = {
+    GetItemInfo = function() return "Секира", nil, 2, 10, 5, "Оружие", "Топоры", 1, "INVTYPE_WEAPON", 132402 end,
+    GetItemStats = function() return { ITEM_MOD_STRENGTH_SHORT = 4 } end,
+}
 function UnitHealthMax() return 1200 end
 function GetMoney() return money end
 function GetLocale() return "ruRU" end
@@ -70,7 +81,8 @@ function IsInInstance() return false end
 function GetInventoryItemID(_, slot) if slot == 16 then return weapon end end
 function GetInventoryItemLink() return "|Hitem:"..weapon.."|h[Секира]|h" end
 C_Map = {
-    GetBestMapForUnit = function() return 1 end,
+    GetBestMapForUnit = function() return 1432 end,
+    GetMapInfo = function() return { name = "Лок Модан" } end,
     GetPlayerMapPosition = function() return { GetXY = function() return x, 0.37 end } end,
 }
 C_QuestLog = {

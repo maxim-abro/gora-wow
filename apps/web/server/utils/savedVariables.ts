@@ -1,14 +1,7 @@
 import lua from 'luaparse'
 import type { Expression } from 'luaparse'
-import type { Moment } from '../../shared/journal.ts'
+import type { Moment, Snapshot, RoutePoint } from '../../shared/journal.ts'
 
-interface Snapshot {
-  level: number
-  money: number
-  form?: number
-  formName?: string
-  zone?: string
-}
 export interface Segment {
   id: string
   session: string
@@ -20,7 +13,8 @@ export interface Segment {
   initial: Snapshot
   final: Snapshot
   events: Moment[]
-  route: unknown[]
+  route: RoutePoint[]
+  maps?: Record<number, string>
   errors: Record<string, number>
 }
 interface Character {
@@ -90,6 +84,7 @@ export function parseSave(bytes: Buffer): Record<string, Character> {
       check(s.initial && s.final && s.endedAt >= s.startedAt)
       s.events = sequence(s.events)
       s.route = sequence(s.route)
+      check(s.route.every(p => [p.t, p.map, p.x, p.y].every(Number.isSafeInteger)))
       check(s.events.every(e => typeof e.kind === 'string' && Number.isSafeInteger(e.t)))
     }
   }

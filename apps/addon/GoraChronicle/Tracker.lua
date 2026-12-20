@@ -59,6 +59,11 @@ J.on("PLAYER_REGEN_ENABLED", function() flag("inCombat", false) end)
 local function point()
     local map, x, y = J.position()
     if not map then J.lastPoint = nil return end
+    local maps = J.segment.maps
+    if not maps[map] and C_Map.GetMapInfo then
+        local ok, info = pcall(C_Map.GetMapInfo, map)
+        if ok and info then maps[map] = read(info.name) end
+    end
     local prev = J.lastPoint
     if prev and prev.map == map and prev.x == x and prev.y == y then return end
     local p = { t = J.now(), map = map, x = x, y = y }
@@ -122,7 +127,10 @@ local function finish()
     local s = J.segment
     if not s then return end
     for name, fn in pairs(J.pending) do J.try(name, fn) end
-    if not J.loading then checkpoint() end
+    if not J.loading then
+        checkpoint()
+        J.try("route", point)
+    end
     J.flushXP()
     s.endedAt = J.now()
     s.final = J.snapshot()
@@ -134,6 +142,7 @@ local function dispatch(_, event, ...)
         local _, reload = ...
         J.loading = false
         if not J.segment then J.try("start", J.begin, reload) end
+        if J.segment then J.try("route", point) end
         zoneChanged()
         J.defer("group", group)
     elseif event == "PLAYER_LOGOUT" then
