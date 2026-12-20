@@ -98,3 +98,69 @@ dest = root / '.local/fixture/WTF/Account/Demo/SavedVariables'
 dest.mkdir(exist_ok=True, parents=True)
 (dest / 'GoraChronicle.lua').write_text('GoraChronicleDB = ' + lua.eval('serialize(GoraChronicleDB)'))
 print('Lua 5.1 · passed · 2 characters, 2 sessions, 3 segments')
+
+# Full exit can invalidate the player before PLAYER_LOGOUT. Simulate both early
+# and late invalidation and verify that /reload still prefers fresh values.
+def exit_case(actions):
+    lua.execute("""
+        GoraChronicleDB = nil
+        guid, class, level, form, weapon = 'EXIT', 'WARRIOR', 11, 17, 7
+        hp, strength, armor = 500, 33, 320
+        function UnitHealthMax() return hp end
+        function UnitStat() return strength, strength end
+        function UnitArmor() return armor, armor end
+        function GetParryChance() return 0 end
+        function unload() hp, strength, armor = 0, 0, 0 end
+    """)
+    login()
+    lua.execute(actions + '\nassert(not journalError())')
+
+
+exit_case("""
+fire("PLAYER_REGEN_DISABLED")
+level = 12
+xp = 7
+hp = 550
+strength, armor = nil, nil
+fire("PLAYER_XP_UPDATE", "player")
+advance(2)
+strength, armor, weapon = 38, 390, 8
+fire("PLAYER_EQUIPMENT_CHANGED", 16)
+fire("PLAYER_REGEN_ENABLED")
+advance(2)
+local sampled = time - 1
+unload()
+fire("PLAYER_LEAVING_WORLD")
+fire("PLAYER_LOGOUT")
+local s = latest().final
+assert(s.level == 12 and s.xp == 7 and s.gear[16].id == 8)
+assert(s.statsAt == sampled and s.health == 550 and s.armor == 390 and s.parry == 0)
+assert(s.stats[1].effective == 38 and latest().initial.stats[1].effective == 33)
+""")
+exit_case("""
+hp = 560
+fire("PLAYER_LEAVING_WORLD")
+unload()
+fire("PLAYER_LOGOUT")
+assert(latest().final.health == 560)
+""")
+exit_case("""
+hp = 570
+advance(15)
+unload()
+fire("PLAYER_LOGOUT")
+assert(latest().final.health == 570)
+""")
+exit_case("""
+hp = 580
+fire("PLAYER_LOGOUT")
+assert(latest().final.health == 580)
+""")
+exit_case("""
+form = 18
+fire("UPDATE_SHAPESHIFT_FORM")
+unload()
+fire("PLAYER_LOGOUT")
+assert(latest().final.health == nil and not next(latest().final.stats))
+""")
+print('Lua 5.1 · passed · stat cache, combat, level, stance, logout and reload')

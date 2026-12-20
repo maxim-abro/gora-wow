@@ -36,16 +36,20 @@ local function snapshotItem(slot, original)
     return v
 end
 
-function J.armory(snap)
-    for slot, original in pairs(J.gear or {}) do
-        local ok, v = pcall(snapshotItem, slot, original)
-        snap.gear[slot] = ok and v or { id = original.id, link = original.link }
-    end
+-- On full exit (unlike /reload), player APIs may already return zeros.
+-- Keep one out-of-combat sample in memory, separate from equipment and XP.
+local latest, latestLevel, latestForm
+
+local function measure()
+    local health = query(UnitHealthMax, "player")
+    if not health or health <= 0 then return end
+    local snap = { health = health, stats = {}, statsAt = J.now() }
     for i = 1, 5 do
         local base, effective = query(UnitStat, "player", i)
-        snap.stats[i] = { base = base, effective = effective }
+        if (effective or base or 0) > 0 then
+            snap.stats[i] = { base = base, effective = effective }
+        end
     end
-    snap.health = query(UnitHealthMax, "player")
     local base, effective = query(UnitArmor, "player")
     snap.armor = effective or base
     local power, token = query(UnitPowerType, "player")
@@ -55,4 +59,29 @@ function J.armory(snap)
     local ap, positive, negative = query(UnitAttackPower, "player")
     if ap and positive and negative then snap.attack = ap + positive + negative end
     snap.crit, snap.dodge, snap.parry = query(GetCritChance), query(GetDodgeChance), query(GetParryChance)
+    if not J.inCombat and not InCombatLockdown() and snap.armor and next(snap.stats) then
+        latest, latestLevel, latestForm = snap, J.level, J.form
+    end
+    return snap
+end
+
+function J.sampleStats()
+    if J.segment and not J.loading and not J.inCombat and not InCombatLockdown() then
+        measure()
+    end
+end
+
+function J.armory(snap, finishing)
+    for slot, original in pairs(J.gear or {}) do
+        local ok, v = pcall(snapshotItem, slot, original)
+        snap.gear[slot] = ok and v or { id = original.id, link = original.link }
+    end
+    local current = measure()
+    if finishing and latestLevel == snap.level and latestForm == snap.form and latest
+        and (not current or not current.armor or not next(current.stats)) then
+        current = latest
+    end
+    if current then
+        for key, value in pairs(current) do snap[key] = value end
+    end
 end

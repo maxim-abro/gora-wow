@@ -25,6 +25,7 @@ local function item(slot, initial)
     local nextItem = id and { id = id, link = link } or nil
     J.gear[slot] = nextItem
     if not initial then
+        J.defer("stats", J.sampleStats)
         J.record("equipment", { slot = slot, before = old, after = nextItem }, true)
     end
 end

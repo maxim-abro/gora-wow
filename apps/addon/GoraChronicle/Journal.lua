@@ -94,6 +94,7 @@ function J.progress()
     J.level, J.xp, J.cap = level, xp, cap
     if old and level > old then
         J.record("level", { previous = old, snapshot = J.snapshot() }, true)
+        J.defer("stats", J.sampleStats)
     end
 end
 
@@ -106,7 +107,7 @@ function J.money()
     J.copper = copper
 end
 
-function J.snapshot()
+function J.snapshot(finishing)
     local snap = {
         level = J.level, xp = J.xp, cap = J.cap, money = J.copper,
         zone = J.zone, subzone = J.subzone, form = J.form, formName = J.formName, instance = J.instance,
@@ -114,7 +115,7 @@ function J.snapshot()
         playedAt = J.playedAt, rested = GetXPExhaustion and J.read(GetXPExhaustion()) or nil,
     }
     for k, v in pairs(J.talents or {}) do snap.talents[k] = v end
-    J.try("armory", J.armory, snap)
+    J.try("armory", J.armory, snap, finishing)
     return snap
 end
 

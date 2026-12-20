@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GearItem, Session } from '../../shared/journal'
+import type { Attributes, GearItem, Session } from '../../shared/journal'
 import { classes, classIcon, clock, day, money } from '../format'
 
 const { hero } = defineProps<{ hero: Session }>()
@@ -20,7 +20,7 @@ const colors = ['9d9d9d', 'ffffff', '1eff00', '0070dd', 'a335ee', 'ff8000', 'e6c
 const primary = ['Сила', 'Ловкость', 'Выносливость', 'Интеллект', 'Дух']
 const modifiers: Record<string, string> = {
   STRENGTH: 'Сила', AGILITY: 'Ловкость', STAMINA: 'Выносливость', INTELLECT: 'Интеллект', SPIRIT: 'Дух',
-  ARMOR: 'Броня', HEALTH: 'Здоровье', MANA: 'Мана', ATTACK_POWER: 'Сила атаки', SPELL_POWER: 'Сила заклинаний',
+  ARMOR: 'Броня', RESISTANCE0_NAME: 'Броня', HEALTH: 'Здоровье', MANA: 'Мана', ATTACK_POWER: 'Сила атаки', SPELL_POWER: 'Сила заклинаний',
   CRIT_RATING: 'Критический удар', HIT_RATING: 'Меткость', DEFENSE_SKILL_RATING: 'Защита',
 }
 function bonus(key: string) {
@@ -39,8 +39,7 @@ function icon(slot: number) {
 function percent(n?: number) {
   return n == null ? undefined : n.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + '%'
 }
-const stats = computed(() => {
-  const s = snap.value
+function statRows(s: Attributes) {
   return [
     [
       ['Здоровье', s.health],
@@ -53,7 +52,10 @@ const stats = computed(() => {
     }),
     [['Сила атаки', s.attack], ['Крит. удар', percent(s.crit)], ['Уклонение', percent(s.dodge)], ['Парирование', percent(s.parry)]],
   ].map(rows => rows.filter(([, value]) => value != null)).filter(rows => rows.length)
-})
+}
+const stats = computed(() => statRows(snap.value))
+const earlier = computed(() => snap.value.previousStats)
+const hasPrimary = computed(() => Object.values(snap.value.stats || {}).some(v => v?.base || v?.effective))
 const dialog = ref<HTMLDialogElement>()
 const slotId = ref(0)
 const item = computed(() => snap.value.gear?.[slotId.value])
@@ -97,13 +99,29 @@ watch(item, v => { if (!v) dialog.value?.close() })
       </div>
       <aside class="attributes">
         <h3>Характеристики</h3>
-        <p v-if="snap.formName" class="form-name">{{ snap.formName }}</p>
+        <p class="form-name">
+          {{ [snap.formName, snap.statsAt && snap.statsAt < hero.end ? 'Замер в ' + clock(snap.statsAt) : ''].filter(Boolean).join(' · ') }}
+        </p>
         <dl v-for="(rows, i) in stats" :key="i">
           <div v-for="([label, value]) in rows" :key="label">
             <dt>{{ label }}</dt><dd>{{ value }}</dd>
           </div>
         </dl>
-        <p v-if="!stats.length">В этом сохранении нет характеристик.</p>
+        <p v-if="!hasPrimary" class="stats-help">
+          {{ stats.length ? 'Часть характеристик недоступна.' : 'Нет характеристик для этого состояния.' }}
+          Для нового замера введи <code>/reload</code> вне боя.
+        </p>
+        <details v-if="earlier" class="prior-stats" open>
+          <summary>
+            <span>Ранее · {{ earlier.level }} ур.<small>{{ [earlier.formName, earlier.statsAt && clock(earlier.statsAt)].filter(Boolean).join(' · ') }}</small></span>
+            <i aria-hidden="true" />
+          </summary>
+          <dl v-for="(rows, i) in statRows(earlier)" :key="i">
+            <div v-for="([label, value]) in rows" :key="label">
+              <dt>{{ label }}</dt><dd>{{ value }}</dd>
+            </div>
+          </dl>
+        </details>
         <div class="possessions">
           <p v-if="snap.money != null"><span>Монеты</span> {{ money(snap.money).slice(1) || '0 м.' }}</p>
           <p v-if="snap.zone">{{ snap.zone }}<template v-if="snap.subzone && snap.subzone !== snap.zone"> · {{ snap.subzone }}</template></p>

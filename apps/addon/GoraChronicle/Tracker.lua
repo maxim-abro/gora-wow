@@ -18,6 +18,7 @@ function J.updateForm(initial)
     local ok, label = pcall(formName, index)
     J.formName = ok and label or nil
     if not initial then
+        J.defer("stats", J.sampleStats)
         J.record("form", { previous = J.form, value = id, index = index, name = J.formName })
     end
     J.form = id
@@ -54,7 +55,10 @@ J.on("PLAYER_FLAGS_CHANGED", function(unit)
     if read(unit) == "player" then flag("afk", UnitIsAFK("player")) end
 end)
 J.on("PLAYER_REGEN_DISABLED", function() flag("inCombat", true) end)
-J.on("PLAYER_REGEN_ENABLED", function() flag("inCombat", false) end)
+J.on("PLAYER_REGEN_ENABLED", function()
+    flag("inCombat", false)
+    J.defer("stats", J.sampleStats)
+end)
 
 local function point()
     local map, x, y = J.position()
@@ -97,7 +101,10 @@ local function zoneChanged()
     end)
 end
 J.on("ZONE_CHANGED ZONE_CHANGED_NEW_AREA ZONE_CHANGED_INDOORS", zoneChanged)
-J.on("PLAYER_LEAVING_WORLD", function() J.loading, J.lastPoint = true, nil end)
+J.on("PLAYER_LEAVING_WORLD", function()
+    J.try("stats", J.sampleStats)
+    J.loading, J.lastPoint = true, nil
+end)
 J.on("ENCOUNTER_START ENCOUNTER_END", function(id, name, difficulty, size, success)
     if not read(id) then return end
     J.record(read(success) == nil and "bossStart" or "bossEnd", {
@@ -133,7 +140,7 @@ local function finish()
     end
     J.flushXP()
     s.endedAt = J.now()
-    s.final = J.snapshot()
+    s.final = J.snapshot(true)
     J.segment = nil
 end
 
@@ -144,6 +151,7 @@ local function dispatch(_, event, ...)
         if not J.segment then J.try("start", J.begin, reload) end
         if J.segment then J.try("route", point) end
         zoneChanged()
+        J.defer("stats", J.sampleStats)
         J.defer("group", group)
     elseif event == "PLAYER_LOGOUT" then
         J.try("finish", finish)
@@ -170,6 +178,9 @@ end
 
 C_Timer.NewTicker(5, function()
     if J.segment and not J.loading then J.try("route", point) end
+end)
+C_Timer.NewTicker(15, function()
+    if J.segment then J.try("stats", J.sampleStats) end
 end)
 C_Timer.NewTicker(60, function()
     if J.segment then J.flushXP() end

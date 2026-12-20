@@ -12,7 +12,7 @@ export interface Segment {
   deaths: number
   initial: Snapshot
   final: Snapshot
-  events: Moment[]
+  events: (Moment & { snapshot?: Snapshot })[]
   route: RoutePoint[]
   maps?: Record<number, string>
   errors: Record<string, number>

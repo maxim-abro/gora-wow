@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseSave, type Segment } from './savedVariables.ts'
-import type { Chronicle, RouteData, Session } from '../../shared/journal.ts'
+import type { Attributes, Chronicle, RouteData, Session, StatSample } from '../../shared/journal.ts'
 
 function collect(db: DatabaseSync, file: string) {
   const stamp = statSync(file)
@@ -46,6 +46,43 @@ function addFormTimes(s: Segment, session: Session) {
   close(s.endedAt)
 }
 
+// Keep the final inventory, XP and money even if the player unit was gone at logout.
+// Copy only stat fields, never an old snapshot's gear or character level.
+function attributes(s?: StatSample): Attributes {
+  return {
+    statsAt: s?.statsAt, stats: s?.stats, health: s?.health, power: s?.power, resource: s?.resource,
+    armor: s?.armor, attack: s?.attack, crit: s?.crit, dodge: s?.dodge, parry: s?.parry,
+  }
+}
+
+function hasPrimary(s: StatSample) {
+  return Object.values(s.stats ?? {}).some(stat => (stat?.effective ?? stat?.base ?? 0) > 0)
+}
+
+function resolveStats(segment: Segment, previous?: Session['armory']) {
+  const end = segment.final
+  const samples: StatSample[] = []
+  function add(s: StatSample, time?: number) {
+    // Zero maximum health means a missing unit. Zero armor or parry can be legitimate.
+    if (s.health === 0 || (!s.health && !hasPrimary(s))) return
+    samples.push({
+      ...attributes(s), level: s.level, form: s.form, formName: s.formName,
+      statsAt: s.statsAt ?? time,
+    })
+  }
+  add(end, segment.endedAt)
+  for (const event of segment.events.toReversed()) {
+    if (event.kind === 'level' && event.snapshot) add(event.snapshot, event.t)
+  }
+  add(segment.initial, segment.startedAt)
+  if (previous) add(previous)
+  if (previous?.previousStats) add(previous.previousStats)
+  const matching = samples.filter(s => s.level === end.level && s.form === end.form)
+  const current = matching.find(hasPrimary) ?? matching[0]
+  const previousStats = current && hasPrimary(current) ? undefined : samples.find(hasPrimary)
+  return { ...attributes(current), previousStats }
+}
+
 function sessions(db: DatabaseSync) {
   const result = new Map<string, Session>()
   const latest = new Map<string, Session>()
@@ -76,14 +113,15 @@ function sessions(db: DatabaseSync) {
     for (const e of s.events) {
       if (!highlights.has(e.kind)) continue
       // Level-up events contain their own inventory snapshot. Keep the timeline compact.
-      const { snapshot, ...moment } = e as typeof e & { snapshot?: unknown }
+      const { snapshot, ...moment } = e
       session.highlights.push(moment)
     }
     const previous = latest.get(session.character)
     if (!previous || session.end >= previous.end) {
+      const stats = resolveStats(s, previous?.armory)
       if (previous) delete previous.armory
       session.armory = {
-        ...s.final,
+        ...s.final, ...stats,
         race: row.race ? String(row.race) : undefined,
         faction: row.faction ? String(row.faction) : undefined,
         realm: row.realm ? String(row.realm) : undefined,

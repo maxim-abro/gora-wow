@@ -85,6 +85,15 @@
 .attributes dl, .possessions { margin: 17px 0 0; padding: 13px 0 0; border-top: 1px solid #86623694 }
 .attributes dl div, .possessions p:first-child { display: flex; justify-content: space-between; line-height: 1.8; gap: 10px }
 .attributes dd { margin: 0; font-weight: 700; color: #ffda8f; font-variant-numeric: tabular-nums }
+.stats-help { color: #dec7a0; margin-top: 12px; font-size: 15px; line-height: 1.3 }
+.stats-help code { color: #ffda8f }
+.prior-stats { grid-column: 1/-1; margin-top: 17px; border-block: 1px solid #86623694; padding-bottom: 10px }
+.prior-stats summary { padding: 11px 0 0; justify-content: space-between; color: #edd2a4; font-weight: 700 }
+.prior-stats summary small { display: block; font-weight: 400; color: #caba9c }
+.attributes .prior-stats dl { margin: 0; border-top: 0; padding-top: 6px; font-size: 15px }
+.attributes .prior-stats dl div { line-height: 1.45 }
+.attributes .prior-stats dd { color: #e2d4bd }
+.prior-stats + .possessions { border-top: 0; margin-top: 0 }
 .possessions { font-size: 15px; color: #e4c087 }
 .possessions p + p { color: #cfbda4; margin-top: 3px }
 .tooltip {

@@ -13,15 +13,8 @@ export type GearItem = {
   bonuses?: Record<string, number>
 }
 
-export type Snapshot = {
-  level: number
-  money?: number
-  form?: number
-  formName?: string
-  zone?: string
-  subzone?: string
-  xp?: number
-  cap?: number
+export type Attributes = {
+  statsAt?: number
   health?: number
   armor?: number
   resource?: string
@@ -30,8 +23,18 @@ export type Snapshot = {
   crit?: number
   dodge?: number
   parry?: number
-  gear?: Record<number, GearItem>
   stats?: Record<number, { base?: number, effective?: number }>
+}
+
+export type StatSample = Attributes & { level: number, form?: number, formName?: string }
+
+export type Snapshot = StatSample & {
+  money?: number
+  zone?: string
+  subzone?: string
+  xp?: number
+  cap?: number
+  gear?: Record<number, GearItem>
 }
 
 export type Position = { map: number, x: number, y: number }
@@ -72,7 +75,7 @@ export type Session = {
   zone?: string
   forms: Record<string, number>
   highlights: Moment[]
-  armory?: Snapshot & { race?: string, realm?: string, faction?: string }
+  armory?: Snapshot & { race?: string, realm?: string, faction?: string, previousStats?: StatSample }
 }
 
 export type Chronicle = {
