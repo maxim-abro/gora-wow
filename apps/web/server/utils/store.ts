@@ -1,0 +1,112 @@
+import { DatabaseSync } from 'node:sqlite'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { parseSave, type Segment } from './savedVariables.ts'
+import type { Chronicle, Session } from '../../shared/journal.ts'
+
+function collect(db: DatabaseSync, file: string) {
+  const stamp = statSync(file)
+  const marker = [stamp.size, stamp.mtimeMs, stamp.ino].join('-')
+  if (db.prepare('SELECT 1 FROM imports WHERE path=? AND marker=?').get(file, marker)) return
+  const characters = parseSave(readFileSync(file))
+  const save = db.prepare('INSERT OR IGNORE INTO segments VALUES (?, ?, ?, ?, ?)')
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    for (const [guid, { name, class: cls, segments, ...profile }] of Object.entries(characters)) {
+      db.prepare('INSERT OR REPLACE INTO profiles VALUES (?, ?, ?, ?)').run(guid, name, cls, JSON.stringify(profile))
+      for (const s of segments) {
+        save.run(guid, s.id, s.session, s.startedAt, JSON.stringify(s))
+      }
+    }
+    db.prepare('INSERT OR REPLACE INTO imports VALUES (?, ?)').run(file, marker)
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
+}
+
+const highlights = new Set(['level', 'note', 'photo', 'quest', 'enter', 'bossEnd', 'death', 'equipment', 'skill', 'zone'])
+
+function addFormTimes(s: Segment, session: Session) {
+  if (!['DRUID', 'WARRIOR'].includes(session.className)) return
+  let id = s.initial.form, name = s.initial.formName, from = s.startedAt
+  function close(end: number) {
+    if (id == null || end <= from) return
+    const label = name || (id === 0 ? 'Обычный облик' : (session.className === 'DRUID' ? 'Облик ' : 'Стойка ') + id)
+    session.forms[label] = (session.forms[label] || 0) + end - from
+  }
+  for (const e of s.events) {
+    if (e.kind !== 'form') continue
+    close(e.t)
+    id = e.value
+    name = e.name
+    from = e.t
+  }
+  close(s.endedAt)
+}
+
+function sessions(db: DatabaseSync) {
+  const result = new Map<string, Session>()
+  const rows = db.prepare(`SELECT s.guid, p.name, p.class, s.content
+    FROM segments s JOIN profiles p ON p.guid=s.guid
+    ORDER BY s.started, s.rowid`)
+  for (const row of rows.iterate()) {
+    const s: Segment = JSON.parse(String(row.content))
+    const id = String(row.guid) + '/' + s.session
+    const session: Session = result.get(id) ?? {
+      id, character: String(row.guid), name: String(row.name), className: String(row.class),
+      start: s.startedAt, end: 0, duration: 0, level: 0, xp: 0, quests: 0, deaths: 0, gold: 0,
+      points: 0, warnings: 0, events: 0, forms: Object.create(null), highlights: [],
+    }
+    addFormTimes(s, session)
+    session.end = s.endedAt
+    session.duration += s.endedAt - s.startedAt
+    session.level = s.final.level || s.initial.level
+    session.zone = s.final.zone || s.initial.zone
+    session.xp += s.xpGained
+    session.quests += s.quests
+    session.deaths += s.deaths
+    session.gold += (s.final.money ?? 0) - (s.initial.money ?? 0)
+    session.points += s.route.length
+    session.events += s.events.length
+    session.warnings += Object.values(s.errors || {}).reduce((a, b) => a + b, 0)
+    session.highlights.push(...s.events.filter(e => highlights.has(e.kind)))
+    result.set(id, session)
+  }
+  return Array.from(result.values()).sort((a, b) => b.end - a.end)
+}
+
+export function readChronicle(
+  root = resolve(process.env.GORA_WOW_DIR || '/Applications/World of Warcraft/_forever_'),
+  dir = resolve(process.env.GORA_WOW_DATA || '.data'),
+  syncOnly = false,
+): Chronicle {
+  mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const db = new DatabaseSync(join(dir, 'chronicle.sqlite'))
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS profiles (guid TEXT PRIMARY KEY, name TEXT, class TEXT, content TEXT);
+      CREATE TABLE IF NOT EXISTS segments (
+        guid TEXT, id TEXT, session TEXT, started INTEGER, content TEXT, PRIMARY KEY (guid,id)
+      );
+      CREATE TABLE IF NOT EXISTS imports (path TEXT PRIMARY KEY, marker TEXT);
+    `)
+    const accounts = join(root, 'WTF', 'Account')
+    const installed = existsSync(join(root, 'Interface', 'AddOns', 'GoraChronicle', 'GoraChronicle.toc'))
+    let files = 0, failed = 0
+    if (existsSync(accounts)) {
+      for (const account of readdirSync(accounts, { withFileTypes: true })) {
+        if (!account.isDirectory()) continue
+        const path = join(accounts, account.name, 'SavedVariables', 'GoraChronicle.lua')
+        if (!existsSync(path)) continue
+        files++
+        // While WoW is replacing the file, keep displaying the last readable version.
+        try { collect(db, path) } catch { failed++ }
+      }
+    }
+    return { installed, files, failed, sessions: syncOnly ? [] : sessions(db) }
+  } finally {
+    db.close()
+  }
+}

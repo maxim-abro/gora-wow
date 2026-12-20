@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: GORA Chronicle
+## Notes: Local character journal for WoW Forever. Type /gwow for status.
+## Notes-ruRU: Личная хроника персонажей. Команда /gwow
+## Version: 0.1.0
+## SavedVariables: GoraChronicleDB
+
+Journal.lua
+Collections.lua
+Tracker.lua
