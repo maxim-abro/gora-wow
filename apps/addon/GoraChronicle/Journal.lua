@@ -114,6 +114,8 @@ function J.snapshot(finishing)
         stats = {}, gear = {}, talents = {}, played = J.played, playedLevel = J.playedLevel,
         playedAt = J.playedAt, rested = GetXPExhaustion and J.read(GetXPExhaustion()) or nil,
     }
+    snap.talentsKnown = J.talents ~= nil
+    snap.talentInfo = J.talentInfo
     for k, v in pairs(J.talents or {}) do snap.talents[k] = v end
     J.try("armory", J.armory, snap, finishing)
     return snap
@@ -131,6 +133,7 @@ function J.begin(reload)
     if not GoraChronicleDB then
         GoraChronicleDB = { schema = 1, serial = 0, characters = {} }
     end
+    J.playerGUID = guid
     local db = GoraChronicleDB
     if db.schema ~= 1 then
         print("GORA · Неизвестная версия данных. Сбор отключён.")
@@ -155,6 +158,7 @@ function J.begin(reload)
         startedAt = start, reload = reload, build = build, version = version, locale = GetLocale(),
         events = {}, route = {}, maps = {}, errors = {}, xpGained = 0, quests = 0, deaths = 0,
     }
+    if J.tracksKills then s.kills = { total = 0, personal = 0, unknown = 0 } end
     J.segment, c.segments[#c.segments + 1] = s, s
     J.bucket = 0
     J.try("progress", J.progress)

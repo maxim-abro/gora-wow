@@ -44,7 +44,13 @@ export const example: Session[] = [
     level: 30, start: first, end: first + 4920, duration: 4920, xp: 12640,
     quests: 2, deaths: 0, gold: 5300, points: forest.length + barrens.length, events: 165, warnings: 0,
     zone: 'Степи', forms: { 'Облик кошки': 3000, 'Облик медведя': 1320, 'Обычный облик': 600 },
+    metrics: {
+      startLevel: 29, xpPerHour: 9249, questXP: 4360, combatSeconds: 1674, afkSeconds: 135, fights: 32,
+      kills: { total: 54, personal: 38, unknown: 4, partial: false }, received: 17420, spent: 12120,
+      items: 79, skillGains: {},
+    },
     armory: {
+      talents: { 129598: 5, 129600: 3, 129601: 2, 129602: 2, 129603: 2, 129604: 1, 129605: 3, 129606: 2, 129612: 1 },
       level: 30, race: 'Таурен', faction: 'Horde', zone: 'Степи', formName: 'Обычный облик',
       xp: 10840, cap: 47400, money: 152570, health: 1140, power: 1610, resource: 'MANA',
       armor: 826, attack: 118, crit: 8.4, dodge: 6.15, stats: stats(48, 61, 76, 94, 70),
@@ -75,7 +81,13 @@ export const example: Session[] = [
     level: 11, start: second, end: second + 2580, duration: 2580, xp: 4120,
     quests: 1, deaths: 1, gold: -1150, points: coast.length, events: 110, warnings: 0,
     zone: 'Дуротар', forms: { 'Боевая стойка': 2100, 'Оборонительная стойка': 480 },
+    metrics: {
+      startLevel: 11, xpPerHour: 5749, questXP: 950, combatSeconds: 640, afkSeconds: 0, fights: 14,
+      kills: { total: 18, personal: 18, unknown: 0, partial: false }, received: 1520, spent: 2670,
+      items: 33, skillGains: { 'Топоры': 6 },
+    },
     armory: {
+      talents: { 130686: 2 },
       level: 11, race: 'Орк', faction: 'Horde', zone: 'Дуротар', formName: 'Оборонительная стойка',
       xp: 4580, cap: 8800, money: 6340, health: 348, armor: 512, power: 100, resource: 'RAGE',
       attack: 77, crit: 5.84, dodge: 4.1, parry: 5, stats: stats(34, 24, 36, 17, 21),

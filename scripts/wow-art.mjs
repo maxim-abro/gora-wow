@@ -3,6 +3,7 @@
 import { access, mkdir, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { talentCatalog } from './talents.mjs'
 
 const target = fileURLToPath(new URL('../apps/web/public/wow/', import.meta.url))
 const artwork = {
@@ -32,6 +33,7 @@ const artwork = {
   "favicon.png": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blt942a6ffaf9fb2807/6aa03a613f72c328e127f534/favicon_48x48.png"
 }
 const icons = [
+  'inv_misc_bag_10',
   'inv_helmet_15',
   'inv_jewelry_necklace_01',
   'inv_shoulder_06',
@@ -80,6 +82,13 @@ const icons = [
   'achievement_guildperk_fasttrack',
   'achievement_quests_completed_08',
 ]
+await mkdir(target, { recursive: true })
+try {
+  const catalog = await talentCatalog(target)
+  for (const talent of Object.values(catalog)) icons.push(talent.icon)
+} catch (error) {
+  console.warn('WoW • Справочник талантов • ' + error.message)
+}
 for (const name of icons) {
   artwork[name + '.jpg'] = 'https://render.worldofwarcraft.com/us/icons/56/' + name + '.jpg'
 }
@@ -95,7 +104,6 @@ for (const map of [947, 1414, 1415, 2482, 2521, 2548, 2652]) {
   artwork['zone-' + map + '.webp'] = 'https://x1x.tw/wow/static/map/' + map + '.webp'
 }
 
-await mkdir(target, { recursive: true })
 async function cache([name, url]) {
   const file = join(target, name)
   try {

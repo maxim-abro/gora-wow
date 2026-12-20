@@ -138,25 +138,49 @@ end
 J.on("SKILL_LINES_CHANGED", function() J.defer("skills", J.skills) end)
 J.on("UPDATE_FACTION", function() J.defer("factions", J.factions) end)
 
+-- Keep names for new entries even when the offline catalog predates the client.
+local function talentInfo(config, entryID)
+    local entry = C_Traits.GetEntryInfo(config, entryID)
+    if not entry or not read(entry.definitionID) then return end
+    local definition = C_Traits.GetDefinitionInfo(entry.definitionID)
+    if not definition then return end
+    local spell = read(definition.spellID)
+    local name = read(definition.overrideName)
+    if (not name or name == "") and spell and C_Spell then name = read(C_Spell.GetSpellName(spell)) end
+    return { name = name, spell = spell, max = read(entry.maxRanks) }
+end
+
 function J.readTalents(initial)
     if not C_ClassTalents or not C_Traits then return end
     local id = C_ClassTalents.GetActiveConfigID()
     local config = id and C_Traits.GetConfigInfo(id)
     if not config or not config.treeIDs or #config.treeIDs == 0 then return end
-    local ranks = {}
+    local ranks, info, complete = {}, {}, true
     for _, tree in ipairs(config.treeIDs) do
         local nodes = C_Traits.GetTreeNodes(tree)
         if not nodes or #nodes == 0 then return end
         for _, nodeID in ipairs(nodes) do
             local node = C_Traits.GetNodeInfo(id, nodeID)
-            if node and (node.ranksPurchased or node.currentRank or 0) > 0 then
-                local key = node.activeEntry and node.activeEntry.entryID or nodeID
-                ranks[key] = node.ranksPurchased or node.currentRank
+            local rank = node and (read(node.ranksPurchased) or read(node.currentRank))
+            if not rank then complete = false end
+            if rank and rank > 0 then
+                local entry = node.activeEntry and read(node.activeEntry.entryID)
+                local key = entry or nodeID
+                ranks[key] = rank
+                if entry then
+                    local ok, detail = pcall(talentInfo, id, entry)
+                    if ok then info[key] = detail end
+                end
             end
         end
     end
+    -- A partial scan at login can still reveal active talents. Never erase a good snapshot with it.
     local old = J.talents
-    J.talents = ranks
+    if not complete then
+        if not next(ranks) then return end
+        for key in pairs(old or {}) do if not ranks[key] then return end end
+    end
+    J.talents, J.talentInfo = ranks, info
     if not initial then
         local changed = not old
         for k, v in pairs(old or {}) do if ranks[k] ~= v then changed = true end end

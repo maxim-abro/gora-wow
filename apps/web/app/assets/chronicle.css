@@ -19,7 +19,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
 a { color: inherit; text-decoration: none }
 ol { list-style: none; padding: 0 }
 h2, h3 { font: 700 32px/1.12 var(--title) }
-button, .brand, .top, .status, footer, .tools, .facts, .tabs, summary, .stat, .quest-heading { display: flex; align-items: center }
+button, .brand, .top, .status, footer, .tools, .tabs, summary, .stat, .quest-heading { display: flex; align-items: center }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .page {
   min-height: 100svh; display: flex; flex-direction: column;
@@ -211,7 +211,7 @@ dialog::backdrop { background: #080506b8; backdrop-filter: blur(3px) }
 summary { list-style: none; gap: 20px; padding: 19px 26px; border-radius: 4px }
 summary::-webkit-details-marker { display: none }
 summary i { width: 11px; height: 11px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; margin-bottom: 6px }
-details[open] i { transform: rotate(225deg); margin-block: 6px 0 }
+details[open] > summary i { transform: rotate(225deg); margin-block: 6px 0 }
 .hero { min-width: 0; overflow-wrap: anywhere }
 .hero strong { font: 700 27px/1.1 var(--title); color: var(--gold); margin-right: 12px }
 .hero [data-class="DRUID"] { color: #ff9135 }
@@ -228,8 +228,11 @@ details[open] i { transform: rotate(225deg); margin-block: 6px 0 }
 .time span { display: block }
 .time .short-date { display: none }
 .ledger { padding: 22px 28px 20px; border-top: 2px solid #67411e }
-.facts { gap: 6px 24px; flex-wrap: wrap; font-weight: 700; color: #4c2409 }
-.forms { margin-top: 4px; font-size: 16px; font-weight: 400 }
+.events-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px }
+.events-heading h3 { font-size: 26px }
+.events-heading .route-link { gap: 10px; font-weight: 700 }
+.events-heading .game-icon { width: 24px; height: 24px; box-shadow: 0 0 0 2px #603919, 0 2px 4px #40211185 }
+.events-heading + .timeline { margin-top: 10px }
 .ledger p { margin-top: 14px }
 .alert { color: #7a180e }
 .timeline { margin-top: 17px; border-top: 1px solid #97632999 }
@@ -333,8 +336,6 @@ details[open] i { transform: rotate(225deg); margin-block: 6px 0 }
   .time .short-date { display: inline }
   summary i { width: 9px; height: 9px }
   .ledger { padding: 17px }
-  .facts { gap: 3px 14px; font-size: 15px }
-  .forms { margin-top: 9px; font-size: 14px }
   .timeline li { grid-template-columns: 37px 28px 1fr; gap: 3px 10px }
   .timeline time { font-size: 14px }
   footer { flex-direction: column; font-size: 13px; gap: 6px; padding-top: 18px }

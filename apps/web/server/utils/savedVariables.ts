@@ -1,6 +1,6 @@
 import lua from 'luaparse'
 import type { Expression } from 'luaparse'
-import type { Moment, Snapshot, RoutePoint } from '../../shared/journal.ts'
+import type { KillCounts, Moment, Snapshot, RoutePoint } from '../../shared/journal.ts'
 
 export interface Segment {
   id: string
@@ -12,7 +12,14 @@ export interface Segment {
   deaths: number
   initial: Snapshot
   final: Snapshot
-  events: (Moment & { snapshot?: Snapshot })[]
+  kills?: KillCounts
+  events: (Moment & {
+    snapshot?: Snapshot
+    active?: boolean
+    rewardXP?: number
+    delta?: number
+    count?: number
+  })[]
   route: RoutePoint[]
   maps?: Record<number, string>
   errors: Record<string, number>
@@ -82,6 +89,11 @@ export function parseSave(bytes: Buffer): Record<string, Character> {
       check(typeof s.id === 'string' && typeof s.session === 'string')
       check([s.startedAt, s.endedAt, s.xpGained, s.deaths, s.quests].every(Number.isSafeInteger))
       check(s.initial && s.final && s.endedAt >= s.startedAt)
+      if (s.kills != null) {
+        const { total, personal, unknown } = s.kills
+        check([total, personal, unknown].every(n => Number.isSafeInteger(n) && n >= 0))
+        check(personal + unknown <= total)
+      }
       s.events = sequence(s.events)
       s.route = sequence(s.route)
       check(s.route.every(p => [p.t, p.map, p.x, p.y].every(Number.isSafeInteger)))

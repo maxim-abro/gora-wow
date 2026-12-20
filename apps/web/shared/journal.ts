@@ -28,7 +28,14 @@ export type Attributes = {
 
 export type StatSample = Attributes & { level: number, form?: number, formName?: string }
 
+export type TalentInfo = { name?: string, max?: number, spell?: number }
+
 export type Snapshot = StatSample & {
+  talents?: Record<number, number>
+  talentInfo?: Record<number, TalentInfo>
+  talentsKnown?: boolean
+  inCombat?: boolean
+  afk?: boolean
   money?: number
   zone?: string
   subzone?: string
@@ -57,7 +64,24 @@ export type Moment = Partial<Position> & {
   previous?: number
 }
 
+export type KillCounts = { total: number, personal: number, unknown: number }
+
+export type Metrics = {
+  startLevel: number
+  xpPerHour: number | null
+  questXP: number | null
+  combatSeconds: number
+  fights: number
+  afkSeconds: number
+  kills: (KillCounts & { partial: boolean }) | null
+  received: number
+  spent: number
+  items: number
+  skillGains: Record<string, number>
+}
+
 export type Session = {
+  metrics: Metrics
   id: string
   character: string
   name: string

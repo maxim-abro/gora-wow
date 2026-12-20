@@ -79,6 +79,7 @@ watch(item, v => { if (!v) dialog.value?.close() })
         <div><i :style="{ width: Math.min(100, 100 * snap.xp / snap.cap) + '%' }" /></div>
       </div>
     </div>
+    <ActiveTalents :snapshot="snap" />
     <div class="equipment">
       <div class="dressing" :style="portrait ? { backgroundImage: 'url(/wow/scene-' + portrait + '.jpg)' } : {}">
         <figure v-if="portrait">

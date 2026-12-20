@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { addMetrics, emptyMetrics, finishMetrics } from './metrics.ts'
 import { parseSave, type Segment } from './savedVariables.ts'
 import type { Attributes, Chronicle, Moment, RouteData, Session, StatSample } from '../../shared/journal.ts'
 
@@ -28,12 +29,20 @@ function collect(db: DatabaseSync, file: string) {
 
 const highlights = new Set(['level', 'note', 'photo', 'quest', 'enter', 'bossEnd', 'death', 'equipment', 'skill', 'zone'])
 
-function addFormTimes(s: Segment, session: Session) {
+function addFormTimes(s: Segment, session: Session, names: Map<string, string>) {
   if (!['DRUID', 'WARRIOR'].includes(session.className)) return
   let id = s.initial.form, name = s.initial.formName, from = s.startedAt
   function close(end: number) {
     if (id == null || end <= from) return
-    const label = name || (id === 0 ? 'Обычный облик' : (session.className === 'DRUID' ? 'Облик ' : 'Стойка ') + id)
+    const key = session.id + '/' + id
+    const fallback = id === 0 ? 'Обычный облик' : (session.className === 'DRUID' ? 'Облик ' : 'Стойка ') + id
+    if (name) names.set(key, name)
+    const label = names.get(key) || fallback
+    // Spell names may only resolve after the first reload.
+    if (label !== fallback && session.forms[fallback]) {
+      session.forms[label] = (session.forms[label] || 0) + session.forms[fallback]
+      delete session.forms[fallback]
+    }
     session.forms[label] = (session.forms[label] || 0) + end - from
   }
   for (const e of s.events) {
@@ -96,6 +105,8 @@ function uniqueSkillGain(e: Moment, sessionId: string, seen: Set<string>) {
 
 function sessions(db: DatabaseSync) {
   const skillGains = new Set<string>()
+  const combatOpen = new Set<string>()
+  const formNames = new Map<string, string>()
   const result = new Map<string, Session>()
   const latest = new Map<string, Session>()
   const rows = db.prepare(`SELECT s.guid, p.name, p.class, s.content,
@@ -108,9 +119,13 @@ function sessions(db: DatabaseSync) {
     const session: Session = result.get(id) ?? {
       id, character: String(row.guid), name: String(row.name), className: String(row.class),
       start: s.startedAt, end: 0, duration: 0, level: 0, xp: 0, quests: 0, deaths: 0, gold: 0,
+      metrics: emptyMetrics(s.initial.level),
       points: 0, warnings: 0, events: 0, forms: Object.create(null), highlights: [],
     }
-    addFormTimes(s, session)
+    addFormTimes(s, session, formNames)
+    const open = addMetrics(session.metrics, s, combatOpen.has(id), session.end === 0)
+    if (open) combatOpen.add(id)
+    else combatOpen.delete(id)
     session.end = s.endedAt
     session.duration += s.endedAt - s.startedAt
     session.level = s.final.level || s.initial.level
@@ -143,6 +158,7 @@ function sessions(db: DatabaseSync) {
     }
     result.set(id, session)
   }
+  for (const session of result.values()) finishMetrics(session)
   return Array.from(result.values()).reverse().sort((a, b) => b.end - a.end)
 }
 

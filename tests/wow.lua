@@ -7,7 +7,10 @@ function resetUI() timers, events = {}, {} end
 function CreateFrame()
     return {
         SetScript = function(_, _, fn) handler = fn end,
-        RegisterEvent = function(_, name) events[name] = true end
+        RegisterEvent = function(_, name)
+            if name == unsupportedEvent then return false end
+            events[name] = true
+        end
     }
 end
 function fire(name, ...)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Session } from '../../shared/journal'
-import { classes, classIcon, icons, label, clock, duration, money, day, shortDay } from '../format'
+import { classes, classIcon, icons, label, clock, duration, day, shortDay } from '../format'
 
 const { sessions } = defineProps<{ sessions: Session[] }>()
 const emit = defineEmits<{ route: [session: Session] }>()
@@ -41,17 +41,12 @@ const totals = computed(() => {
         <i aria-hidden="true"></i>
       </summary>
       <div class="paper ledger">
-        <div class="facts">
-          <span>+{{ s.xp.toLocaleString('ru-RU') }} опыта</span>
-          <span>Задания · {{ s.quests }}</span>
-          <span>Смерти · {{ s.deaths }}</span>
-          <span v-if="s.gold">{{ money(s.gold) }}</span>
+        <SessionMetrics v-if="s.metrics" :session="s" />
+        <div class="events-heading">
+          <h3>События</h3>
           <button v-if="s.points || s.highlights.some(e => e.map)" class="route-link" @click="emit('route', s)">
-            Открыть карту ›
+            <GameIcon icon="inv_misc_map_01" /> Открыть карту ›
           </button>
-        </div>
-        <div v-if="Object.keys(s.forms).length" class="facts forms">
-          <span v-for="(seconds, name) in s.forms" :key="name">{{ name }} · {{ duration(seconds) }}</span>
         </div>
         <p v-if="s.warnings" class="alert">Ошибки записи ({{ s.warnings }}). Данные могут быть неполными.</p>
         <ol v-if="s.highlights.length" class="timeline">

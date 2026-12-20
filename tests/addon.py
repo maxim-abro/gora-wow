@@ -216,3 +216,68 @@ assert(mining == 2 and not journalError())
 fire("PLAYER_LOGOUT")
 """)
 print('Lua 5.1 · passed · skill aliases, new skills, caps and rank changes')
+
+# Talents can arrive after login. A temporary API outage must not clear the last build.
+lua.execute("""
+GoraChronicleDB = nil
+guid, class, hp, strength, armor = 'KILLS', 'WARRIOR', 550, 38, 390
+function UnitGUID(unit) if unit == 'pet' then return 'MY-PET' end return guid end
+secret = {}
+function issecretvalue(v) return v == secret end
+talentRank = 2
+C_ClassTalents = { GetActiveConfigID = function() return 1 end }
+C_Traits = {
+    GetConfigInfo = function() return {treeIDs = {1}} end,
+    GetTreeNodes = function() return {12, 13} end,
+    GetNodeInfo = function(_, id)
+        if not talentRank then return end
+        return {ranksPurchased = id == 12 and talentRank or 0, activeEntry = {entryID = id + 100}}
+    end,
+    GetEntryInfo = function() return {definitionID=34, maxRanks=3} end,
+    GetDefinitionInfo = function() return {spellID=55} end,
+}
+C_Spell = {GetSpellName = function() return 'Ловкость' end}
+""")
+login()
+lua.execute("""
+local s = latest()
+assert(s.initial.talentsKnown and s.initial.talents[112] == 2 and not s.initial.talents[113])
+assert(s.initial.talentInfo[112].name == 'Ловкость' and s.initial.talentInfo[112].max == 3)
+fire('PARTY_KILL', guid, 'victim-1')
+fire('PARTY_KILL', guid, 'victim-1')
+fire('PARTY_KILL', 'MY-PET', 'victim-2')
+fire('PARTY_KILL', 'ALLY', 'victim-3')
+fire('PARTY_KILL', secret, secret)
+assert(s.kills.total == 4 and s.kills.personal == 2 and s.kills.unknown == 1)
+talentRank = 3
+fire('PLAYER_TALENT_UPDATE')
+fire('TRAIT_CONFIG_UPDATED')
+advance(2)
+talentRank = nil
+fire('PLAYER_TALENT_UPDATE')
+advance(2)
+fire('PLAYER_LOGOUT')
+assert(s.initial.talents[112] == 2 and s.final.talents[112] == 3 and count("talents") == 1)
+assert(not serialize(s):find('victim') and not journalError())
+""")
+login(True)
+lua.execute("""
+assert(not latest().initial.talentsKnown)
+talentRank = 0
+fire('TRAIT_CONFIG_UPDATED')
+advance(2)
+fire('PARTY_KILL', secret, secret)
+fire('PARTY_KILL', secret, secret)
+assert(latest().kills.total == 2 and latest().kills.unknown == 2)
+local output, original = {}, print
+print = function(text) table.insert(output, text) end
+SlashCmdList.GORACHRONICLE('')
+print = original
+assert(output[2]:find('Убийства с учётом группы · 6'))
+fire('PLAYER_LOGOUT')
+assert(latest().final.talentsKnown and not next(latest().final.talents) and not journalError())
+""")
+lua.execute("unsupportedEvent = 'PARTY_KILL'")
+login()
+lua.execute("assert(latest().kills == nil and not journalError())")
+print('Lua 5.1 · passed · talent snapshots, kills, pet, party, hidden GUIDs and /gwow')

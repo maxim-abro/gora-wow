@@ -60,6 +60,30 @@ J.on("PLAYER_REGEN_ENABLED", function()
     J.defer("stats", J.sampleStats)
 end)
 
+-- PARTY_KILL covers the player and party. The client can hide either GUID.
+-- Count the event even then, but only attribute a readable killing blow.
+local recentKills = {}
+J.on("PARTY_KILL", function(attackerGUID, targetGUID)
+    local counts = J.segment.kills
+    if not counts then return end
+    local target = read(targetGUID)
+    if target then
+        local now = J.now()
+        for guid, t in pairs(recentKills) do
+            if now - t > 2 then recentKills[guid] = nil end
+        end
+        if recentKills[target] then return end
+        recentKills[target] = now
+    end
+    counts.total = counts.total + 1
+    local attacker = read(attackerGUID)
+    if not attacker then
+        counts.unknown = counts.unknown + 1
+    elseif attacker == J.playerGUID or attacker == read(UnitGUID("pet")) then
+        counts.personal = counts.personal + 1
+    end
+end)
+
 local function point()
     local map, x, y = J.position()
     if not map then J.lastPoint = nil return end
@@ -152,6 +176,7 @@ local function dispatch(_, event, ...)
         if J.segment then J.try("route", point) end
         zoneChanged()
         J.defer("stats", J.sampleStats)
+        J.defer("talents", J.readTalents)
         J.defer("group", group)
     elseif event == "PLAYER_LOGOUT" then
         J.try("finish", finish)
@@ -171,7 +196,10 @@ frame:SetScript("OnEvent", dispatch)
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LOGOUT")
 for event in pairs(J.handlers) do
-    if not pcall(frame.RegisterEvent, frame, event) then
+    local ok, result = pcall(frame.RegisterEvent, frame, event)
+    local registered = ok and result ~= false
+    if event == "PARTY_KILL" then J.tracksKills = registered end
+    if not registered then
         print("GORA · Событие недоступно: " .. event)
     end
 end
@@ -186,7 +214,10 @@ C_Timer.NewTicker(60, function()
     if J.segment then J.flushXP() end
 end)
 C_Timer.NewTicker(300, function()
-    if J.segment and not J.loading and not InCombatLockdown() then checkpoint() end
+    if J.segment and not J.loading and not InCombatLockdown() then
+        checkpoint()
+        J.try("talents", J.readTalents)
+    end
 end)
 
 SLASH_GORACHRONICLE1 = "/gwow"
@@ -206,15 +237,22 @@ SlashCmdList.GORACHRONICLE = function(msg)
         Screenshot()
     else
         local n, xp, quests, deaths = 0, 0, 0, 0
+        local seconds, kills, partial = 0, nil, false
         local segments = J.character.segments
         for i = #segments, 1, -1 do
             local part = segments[i]
             if part.session ~= s.session then break end
             n, xp = n + #part.events, xp + part.xpGained
             quests, deaths = quests + part.quests, deaths + part.deaths
+            seconds = seconds + (part.endedAt or J.now()) - part.startedAt
+            if part.kills then kills = (kills or 0) + part.kills.total end
+            if not part.kills or (part.errors and part.errors.PARTY_KILL) then partial = true end
         end
         print(("|cffdda95aGORA|r · %s · ур. %s · +%d опыта · заданий %d · смертей %d · событий %d")
             :format(J.character.name or "Герой", J.level or "?", xp, quests, deaths, n))
+        local rate = seconds > 0 and math.floor(xp * 3600 / seconds + 0.5) or "—"
+        local total = kills and ((partial and "от " or "") .. kills) or "нет данных"
+        print("Опыта в час · " .. rate .. "   Убийства с учётом группы · " .. total)
         print("/gwow note Текст · /gwow photo · /reload для сохранения")
     end
 end
