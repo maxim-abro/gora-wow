@@ -108,3 +108,43 @@ test('legacy zeroed logout keeps final gear and separates earlier stats by level
   assert.equal(result.D.statsAt, 200)
   assert.equal(result.D.previousStats, undefined)
 })
+
+test('existing sessions count only unique rank gains, including across reloads', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'gora-wow-skills-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  cpSync('.local/fixture', dir, { recursive: true })
+  const file = join(dir, 'WTF/Account/Demo/SavedVariables/GoraChronicle.lua')
+  const segment = (id, session, start, events) => `{
+    id="${id}",session="${session}",startedAt=${start},endedAt=${start + 10},
+    xpGained=0,quests=0,deaths=0,initial={level=12},final={level=12},events={${events}},route={}
+  }`
+  const gain = '{kind="skill",t=20,name="Горное дело",id=10,previous=51,value=52}'
+  const first = segment('a', 's', 10, `
+    {kind="skill",t=11,name="Кулинария",previous=50,value=50,max=150},
+    {kind="skill",t=12,name="Арбалеты",previous=4,value=4,max=60},
+    {kind="skill",t=13,name="Топоры",previous=4,value=3},
+    {kind="skill",t=14,name="Кинжалы",value=1,discovered=true},
+    ${gain},
+    {kind="note",t=20,text="Заметка"},
+    {kind="skill",t=20,name="Горное дело",id=11,previous=51,value=52},
+    {kind="skill",t=20,name="Мечи",id=12,previous=51,value=52}
+  `)
+  const reload = segment('b', 's', 20, `
+    ${gain},
+    {kind="skill",t=20,name="Горное дело",id=10,previous=52,value=53},
+    {kind="skill",t=21,id=17,previous=0,value=1},
+    {kind="skill",t=21,id=18,previous=0,value=1}
+  `)
+  const other = segment('c', 's', 10, gain)
+  writeFileSync(file, `GoraChronicleDB={schema=1,characters={
+    A={name="A",class="WARRIOR",segments={${first},${reload}}},
+    B={name="B",class="DRUID",segments={${other}}}
+  }}`)
+  const read = () => readChronicle(dir, dir).sessions
+  const [a, b] = read()
+  assert.equal(a.events, 6)
+  assert.deepEqual(a.highlights.map(e => e.id ?? e.text), [10, 'Заметка', 12, 10, 17, 18])
+  assert.equal(b.events, 1)
+  assert.equal(b.highlights[0].value, 52)
+  assert.deepEqual(read(), [a, b])
+})

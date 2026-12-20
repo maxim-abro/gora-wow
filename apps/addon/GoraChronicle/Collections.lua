@@ -83,28 +83,45 @@ J.on("CHAT_MSG_LOOT", function(message, ...)
     end
 end)
 
-local function track(key, id, name, value, max)
+-- Keep a baseline for every skill ID, including cap changes and rank resets.
+-- Forever can report the same profession twice in one scan under different IDs.
+local function trackSkill(id, name, value, max, gains)
     if not id or not value then return end
-    local values = J.character[key] or {}
-    J.character[key] = values
-    local old = values[id]
-    if old and (old.value ~= value or old.max ~= max) then
-        J.record(key, { id = id, name = name, previous = old.value, value = value, max = max })
-    elseif not old and J.character[key .. "Ready"] then
-        J.record(key, { id = id, name = name, value = value, max = max, discovered = true })
-    end
-    values[id] = { name = name, value = value, max = max }
+    local skills = J.character.skill
+    local old = skills[id]
+    skills[id] = { name = name, value = value, max = max }
+    if not old or value <= old.value then return end
+    local key = table.concat({ name or id, old.value, value }, "\031")
+    if gains[key] then return end
+    gains[key] = true
+    J.record("skill", { id = id, name = name, previous = old.value, value = value, max = max })
 end
 
 function J.skills()
     if not C_SkillInfo then return end
+    J.character.skill = J.character.skill or {}
+    local gains = {}
     for i = 1, C_SkillInfo.GetNumSkillLines() do
         local v = C_SkillInfo.GetSkillLineInfo(i)
         if v and not v.isHeader then
-            track("skill", read(v.skillID) or read(v.name), read(v.name), read(v.rank), read(v.maxRank))
+            local name = read(v.name)
+            if name == "" then name = nil end
+            trackSkill(read(v.skillID) or name, name, read(v.rank), read(v.maxRank), gains)
         end
     end
-    if J.character.skill then J.character.skillReady = true end
+end
+
+local function trackReputation(id, name, value, max)
+    if not id or not value then return end
+    local values = J.character.reputation or {}
+    J.character.reputation = values
+    local old = values[id]
+    if old and (old.value ~= value or old.max ~= max) then
+        J.record("reputation", { id = id, name = name, previous = old.value, value = value, max = max })
+    elseif not old and J.character.reputationReady then
+        J.record("reputation", { id = id, name = name, value = value, max = max, discovered = true })
+    end
+    values[id] = { name = name, value = value, max = max }
 end
 
 function J.factions()
@@ -112,7 +129,7 @@ function J.factions()
     for i = 1, C_Reputation.GetNumFactions() do
         local v = C_Reputation.GetFactionDataByIndex(i)
         if v and (not v.isHeader or v.isHeaderWithRep) then
-            track("reputation", read(v.factionID), read(v.name), read(v.currentStanding), read(v.reaction))
+            trackReputation(read(v.factionID), read(v.name), read(v.currentStanding), read(v.reaction))
         end
     end
     if J.character.reputation then J.character.reputationReady = true end

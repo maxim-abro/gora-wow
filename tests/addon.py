@@ -164,3 +164,55 @@ fire("PLAYER_LOGOUT")
 assert(latest().final.health == nil and not next(latest().final.stats))
 """)
 print('Lua 5.1 · passed · stat cache, combat, level, stance, logout and reload')
+
+# Aliases must both advance their baseline even when only one event is emitted.
+lua.execute("""
+GoraChronicleDB = nil
+guid = "SKILLS"
+lines = {
+    { skillID=10, name="Горное дело", rank=51, maxRank=75 },
+    { skillID=11, name="Горное дело", rank=51, maxRank=75 },
+    { skillID=12, name="Кулинария", rank=50, maxRank=75 },
+    { skillID=13, name="Арбалеты", rank=4, maxRank=55 },
+    { skillID=14, name="Топоры", rank=51, maxRank=55 },
+}
+C_SkillInfo.GetNumSkillLines = function() return #lines end
+C_SkillInfo.GetSkillLineInfo = function(i) return lines[i] end
+function rescan()
+    fire("SKILL_LINES_CHANGED")
+    advance(2)
+end
+""")
+login()
+lua.execute("""
+assert(count("skill") == 0)
+lines[1].rank, lines[2].rank, lines[5].rank = 52, 52, 52
+lines[3].maxRank, lines[4].maxRank = 150, 60
+lines[6] = { skillID=15, name="Рыбная ловля", rank=1, maxRank=75 }
+rescan()
+local skills = GoraChronicleDB.characters[guid].skill
+assert(count("skill") == 2)
+assert(skills[10].value == 52 and skills[11].value == 52)
+assert(skills[12].max == 150 and skills[13].max == 60 and skills[15].value == 1)
+lines[1], lines[2] = lines[2], lines[1]
+lines[1].rank, lines[2].rank, lines[4].rank = 53, 53, 3
+rescan()
+assert(count("skill") == 3 and skills[13].value == 3)
+lines[4].rank = 4
+rescan()
+rescan()
+assert(count("skill") == 4)
+local mining = 0
+for _, e in ipairs(latest().events) do
+    if e.kind == "skill" then
+        assert(e.value > e.previous)
+        if e.name == "Горное дело" then
+            assert(e.previous == 51 + mining)
+            mining = mining + 1
+        end
+    end
+end
+assert(mining == 2 and not journalError())
+fire("PLAYER_LOGOUT")
+""")
+print('Lua 5.1 · passed · skill aliases, new skills, caps and rank changes')

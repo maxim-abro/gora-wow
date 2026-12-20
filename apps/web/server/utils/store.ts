@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseSave, type Segment } from './savedVariables.ts'
-import type { Attributes, Chronicle, RouteData, Session, StatSample } from '../../shared/journal.ts'
+import type { Attributes, Chronicle, Moment, RouteData, Session, StatSample } from '../../shared/journal.ts'
 
 function collect(db: DatabaseSync, file: string) {
   const stamp = statSync(file)
@@ -83,7 +83,19 @@ function resolveStats(segment: Segment, previous?: Session['armory']) {
   return { ...attributes(current), previousStats }
 }
 
+// Legacy saves contain cap-only changes and multiple IDs for one profession.
+// Apply this on read so previously imported sessions need no destructive rewrite.
+function uniqueSkillGain(e: Moment, sessionId: string, seen: Set<string>) {
+  const { previous, value } = e
+  if (typeof previous !== 'number' || typeof value !== 'number' || value <= previous) return false
+  const key = JSON.stringify([sessionId, e.t, e.name || e.id, previous, value])
+  if (seen.has(key)) return false
+  seen.add(key)
+  return true
+}
+
 function sessions(db: DatabaseSync) {
+  const skillGains = new Set<string>()
   const result = new Map<string, Session>()
   const latest = new Map<string, Session>()
   const rows = db.prepare(`SELECT s.guid, p.name, p.class, s.content,
@@ -108,9 +120,10 @@ function sessions(db: DatabaseSync) {
     session.deaths += s.deaths
     session.gold += (s.final.money ?? 0) - (s.initial.money ?? 0)
     session.points += s.route.length
-    session.events += s.events.length
     session.warnings += Object.values(s.errors || {}).reduce((a, b) => a + b, 0)
     for (const e of s.events) {
+      if (e.kind === 'skill' && !uniqueSkillGain(e, id, skillGains)) continue
+      session.events++
       if (!highlights.has(e.kind)) continue
       // Level-up events contain their own inventory snapshot. Keep the timeline compact.
       const { snapshot, ...moment } = e
