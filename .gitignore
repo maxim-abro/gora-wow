@@ -17,3 +17,6 @@ WTF/
 SavedVariables/
 Screenshots/
 GoraChronicle.lua
+
+# Local Blizzard CDN cache
+/apps/web/public/wow/

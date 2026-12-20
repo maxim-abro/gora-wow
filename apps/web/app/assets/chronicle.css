@@ -1,0 +1,356 @@
+:root {
+  color-scheme: dark;
+  --gold: #f7d387;
+  --title: 'EB Garamond', Georgia, serif;
+  --brass: linear-gradient(160deg, #865124, #f8d18c 18%, #855320 41%, #ba8e53 61%, #59361e 78%, #cc9b54);
+  --hide: #231912 url('/wow/leather.jpg') center/cover;
+  --shade: 0 2px 3px #070403, 0 7px 20px #08050199;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, ol, p { margin: 0 }
+body {
+  color: #ebdcc3;
+  background: #100e0e;
+  font: 17px/1.45 'PT Sans', sans-serif;
+}
+button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent }
+button { background: transparent; padding: 0; border: 0; color: inherit; font: inherit }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #ffc859; outline-offset: 3px }
+a { color: inherit; text-decoration: none }
+ol { list-style: none; padding: 0 }
+h2, h3 { font: 700 32px/1.12 var(--title) }
+button, .brand, .top, .status, footer, .tools, .facts, .tabs, summary, .stat, .quest-heading { display: flex; align-items: center }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.page {
+  min-height: 100svh; display: flex; flex-direction: column;
+  background: linear-gradient(#1b101287, #100c0ad9), var(--hide);
+  background-attachment: fixed;
+}
+.wrap { width: min(1112px, 91%); margin-inline: auto }
+
+/* Bound header and campfire */
+.masthead {
+  position: relative; z-index: 1; background: linear-gradient(#110b0745, #0d0904a8), var(--hide);
+  border-bottom: 1px solid #c2995e;
+  box-shadow: inset 0 -3px #221710, inset 0 -4px #725739aa, 0 2px #19120b, 0 6px 15px #0f0b0ba6;
+}
+.top { height: 78px; gap: 30px }
+.brand { gap: 19px; margin-right: auto; font: 800 24px/1 var(--title); letter-spacing: .04em; color: var(--gold); text-shadow: 0 2px 3px black }
+.brand img { margin-top: 21px; object-fit: contain; filter: drop-shadow(0 3px 4px #120a0788) }
+.brand em { font-style: normal; font-weight: 700; color: #f4e3bf; letter-spacing: 0 }
+.status { gap: 10px; font-size: 15px; color: #ddc9aa }
+.status::before {
+  content: ''; width: 9px; height: 9px; border-radius: 50%;
+  background: #ffc96a; box-shadow: 0 0 9px #f4a658;
+}
+.status.online::before {
+  background: radial-gradient(circle at 35% 32%, #edffd4, #97ee5d 24%, #48aa2a 64%, #356529);
+  box-shadow: 0 0 9px #72bb50ad, 0 0 0 1px #34391b;
+}
+.ruby {
+  justify-content: center; gap: 10px;
+  min-width: 144px; padding: 8px 18px;
+  color: #ffe19d; text-shadow: 0 1px 2px #230701;
+  font: 700 18px/1.2 var(--title);
+  border: 2px solid transparent; border-radius: 5px;
+  background: linear-gradient(#952414, #68110d 52%, #500c08 56%, #7a180e) padding-box, var(--brass) border-box;
+  box-shadow: inset 0 0 0 2px #350d06, inset 0 2px 4px #f785477d, 0 0 0 1px black, 0 3px 6px #000b;
+}
+.ruby:hover { filter: brightness(1.3) }
+.ruby:active, .preview:active { transform: translateY(1px) }
+.camp {
+  height: clamp(350px, 33vw, 575px);
+  position: relative; isolation: isolate;
+  background: linear-gradient(#07071447, transparent 26%, transparent 85%, #1109069e),
+    radial-gradient(ellipse 32% 40% at 50% 35%, #04082c85, transparent),
+    #11192f url('/wow/camp.jpg') center 79% / cover no-repeat;
+  display: grid; justify-items: center; align-content: start; padding-top: clamp(50px, 5.2vw, 100px);
+}
+h1 {
+  text-align: center; text-transform: uppercase; font: 800 clamp(60px, 6.45vw, 114px)/1 var(--title);
+  filter: drop-shadow(0 3px 0 #200e06) drop-shadow(0 5px 10px #050613e8);
+}
+h1 span {
+  display: block; letter-spacing: .005em;
+  color: #ffe0a2;
+  background: linear-gradient(#fff4c2 19%, #ffdf97 42%, #eda944 70%, #ffdb82 79%);
+  background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px #ffda81;
+}
+h1 small {
+  display: flex; align-items: center; gap: .55em; justify-content: center;
+  font-weight: 700; font-size: .29em; letter-spacing: .17em;
+  color: #ffe4a3; text-indent: .17em;
+}
+h1 small::before, h1 small::after {
+  content: ''; width: 2.4em; height: .32em; background: linear-gradient(90deg, transparent, #ffdb86 90%);
+  clip-path: polygon(0 44%, 83% 32%, 91% 0, 100% 50%, 91% 100%, 83% 68%, 0 56%);
+}
+h1 small::after { transform: scaleX(-1) }
+.rail {
+  position: absolute; bottom: -3px; left: 0; width: 100%; height: 6px;
+  background: linear-gradient(#301a09, #cb9a52, #75512a 55%, #543217 60%, #8a653d);
+  box-shadow: 0 2px 7px #040201, 0 -3px 10px #0704038a;
+}
+.rail i {
+  position: absolute; z-index: 1; width: 31px; height: 31px; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(45deg);
+  background: var(--brass); box-shadow: 0 0 0 2px #271b0f, 4px 4px 10px #0008;
+}
+.rail i::before {
+  content: ''; position: absolute; inset: 5px; background: radial-gradient(circle at 24% 20%, #c2faff, #4bc9ff 16%, #09659d 57%, #02234c);
+  border: 2px solid #422912; box-shadow: inset 1px 1px 2px #bbfbff;
+}
+.rail::before, .rail::after {
+  content: ''; position: absolute; width: 105px; height: 18px; right: 50%; top: -6px;
+  background: var(--brass);
+  clip-path: polygon(0 46%, 55% 40%, 61% 20%, 67% 39%, 90% 9%, 100% 50%, 90% 92%, 67% 60%, 61% 80%, 55% 60%, 0 53%);
+}
+.rail::after { right: auto; left: 50%; transform: scaleX(-1) }
+main { flex: 1; padding-block: 42px 50px }
+.welcome { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px }
+.framed {
+  position: relative; min-width: 0; background: var(--hide);
+  border: 1px solid #b98b51; border-radius: 5px;
+  box-shadow: inset 0 0 0 3px #190e06, inset 0 0 0 4px #695036, 0 0 0 2px #060403, var(--shade);
+}
+.framed::after {
+  content: ''; position: absolute; inset: -2px; pointer-events: none;
+  background: radial-gradient(circle at 7px 7px,#f9dc97, #a7773e 3px,#34210d 4px, transparent 5px) 0 0,
+    radial-gradient(circle at calc(100% - 7px) 7px,#f9dc97, #a7773e 3px,#34210d 4px, transparent 5px) 100% 0,
+    radial-gradient(circle at 7px calc(100% - 7px),#f9dc97, #a7773e 3px,#34210d 4px, transparent 5px) 0 100%,
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#f9dc97, #a7773e 3px,#34210d 4px, transparent 5px) 100% 100%;
+  background-size: 16px 16px; background-repeat: no-repeat;
+}
+.paper {
+  color: #372010; background-color: #efd19b;
+  background-image: radial-gradient(ellipse, #ffeac080 14%, transparent 82%), url('/wow/paper.jpg');
+  background-blend-mode: normal, soft-light;
+  background-size: cover, 640px auto;
+  box-shadow: inset 0 0 38px #64301191, inset 0 0 8px #602408d6;
+}
+.quest {
+  padding: 34px 40px; border: 5px solid #4d321b; outline: 1px solid #af8650;
+  box-shadow: inset 0 0 45px #64301194, inset 0 0 11px #442207ed, 0 0 0 3px #120c07, var(--shade);
+}
+.quest::after { inset: -9px }
+.quest::before {
+  content: ''; position: absolute; pointer-events: none; inset: 8px;
+  background: url('/compass.svg') right -40px bottom -36px / 220px no-repeat;
+  mix-blend-mode: multiply;
+  border: 1px solid #88511799; outline: 1px solid #ffe4a37a;
+}
+.quest > * { position: relative }
+.quest-heading { gap: 17px; margin-bottom: 14px }
+.quest h2 { font-size: 38px; letter-spacing: -.03em }
+.mark {
+  font: 800 48px/48px var(--title); width: 48px; height: 48px;
+  text-align: center; border-radius: 50%; color: #ffd73e;
+  background: radial-gradient(#725020, #371c09 75%); border: 2px solid #f3cb7c;
+  text-shadow: 0 2px 0 #8e3f00, 0 0 8px #ff9a19; box-shadow: 0 0 0 2px #6e4217, 0 3px 5px #5432098a;
+}
+.quest h3 { display: flex; align-items: center; gap: 16px; font-size: 23px; margin: 19px 0 9px }
+.quest h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg,#9f713c, transparent) }
+.objectives li { position: relative; padding-left: 22px; margin-block: 7px }
+.objectives li::before {
+  content: ''; position: absolute; top: 9px; left: 2px; width: 7px; height: 7px; transform: rotate(45deg);
+  background: #835122; outline: 1px solid #85521c; border: 1px solid #edc77a;
+}
+code { color: #752510; font: 700 .92em ui-monospace, monospace; overflow-wrap: anywhere }
+.preview { margin-top: 23px; color: #64240d; font-weight: 700; gap: 9px; border-bottom: 1px solid #91552766 }
+.preview span { font: 700 24px/1 var(--title) }
+.preview:hover { color: #9d2409; border-color: currentColor }
+.preview:focus-visible { outline-color: #8a2b11 }
+.commands { padding: 29px 32px 24px; background: linear-gradient(110deg,#431f0526,#120a0499),var(--hide) }
+.commands h2 { margin: 0 0 11px; color: var(--gold); text-shadow: 0 2px 3px black }
+.spell { width: 100%; gap: 16px; padding: 12px 0; text-align: left; line-height: 1.2 }
+.spell + .spell { border-top: 1px solid #886d454d }
+.spell svg { width: 20px; height: 20px; color: #b0966c; margin-left: auto; flex: none }
+.spell-label { display: grid; gap: 3px; color: #d3bfa0; font-size: 15px }
+.spell strong { color: #ffd786; font: 700 18px 'PT Sans', sans-serif }
+.spell em { font-weight: 400; color: #d4ac73 }
+.spell:hover { background: linear-gradient(90deg,transparent,#fbb64e0e,transparent) }
+.spell:hover svg, .spell:hover strong { color: #fff0bf }
+.game-icon {
+  display: inline-block; flex: none; width: 45px; height: 45px; border-radius: 5px;
+  background: center/cover #160f08; border: 1px solid #d5ab66;
+  box-shadow: inset 0 0 0 2px #0e09087d, 0 0 0 2px #110c07, 0 0 0 3px #79552f, 0 3px 7px #09040285;
+}
+.spell:hover .game-icon { box-shadow: 0 0 0 2px #714513, 0 0 8px #fdbe4d }
+footer { justify-content: space-between; gap: 12px; border-top: 1px solid #74533180; padding: 22px 0 28px; color: #ad967d; font-size: 14px }
+footer a:hover { color: var(--gold) }
+dialog { width: min(465px,92vw); margin: auto; background: none; padding: 6px; border: 0; overflow: auto }
+dialog::backdrop { background: #080506b8; backdrop-filter: blur(3px) }
+.dismiss { position: absolute; top: 14px; right: 14px; font-size: 26px; padding-inline: 8px; color: var(--gold) }
+.warning { color: #ffc799; margin-bottom: 18px }
+
+/* The journal of completed adventures */
+.tools { gap: 18px; margin-bottom: 20px; font-size: 15px; color: #ccb697 }
+.tools strong { color: #ffda7d }
+.text-button { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #b3834d77; color: #eed29c }
+.text-button:last-child { margin-left: auto }
+.text-button:hover { color: #fff3c6 }
+.tabs { gap: 6px; flex-wrap: wrap; margin: 0 12px }
+.tabs button {
+  position: relative; gap: 12px; padding: 11px 22px 11px 15px; background: linear-gradient(#382821, #140e0b);
+  border: 1px solid #735535; border-bottom: 0; border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 0 0 2px #190e08; font-size: 17px; color: #dfc79e; overflow-wrap: anywhere;
+}
+.tabs button:hover, summary:hover { background-color: #b878291c; background-blend-mode: screen; color: #ffe2a0 }
+.tabs button[aria-pressed=true] {
+  background: linear-gradient(#852516, #48120d); border-color: #d6a461;
+  color: #ffdf86; box-shadow: inset 0 0 0 2px #30140a, inset 0 2px 6px #ffc7534d;
+}
+.tabs .game-icon { width: 25px; height: 25px }
+.totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 24px 0 }
+.stat { padding-inline: clamp(20px, 2.5vw, 40px); gap: 20px; line-height: 1.2; color: #dec8a8; font-size: 16px }
+.stat + .stat { border-left: 1px solid #775d3988 }
+.stat strong { display: block; font: 700 31px/1.1 var(--title); color: var(--gold); margin-top: 4px; font-variant-numeric: lining-nums }
+.chapter { display: flex; align-items: center; gap: 20px; color: var(--gold); margin: 33px 0 20px }
+.chapter::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #947443ad, #9474431a) }
+.session { margin-top: 18px; padding: 4px }
+summary { list-style: none; gap: 20px; padding: 19px 26px; border-radius: 4px }
+summary::-webkit-details-marker { display: none }
+summary i { width: 11px; height: 11px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; margin-bottom: 6px }
+details[open] i { transform: rotate(225deg); margin-block: 6px 0 }
+.hero { min-width: 0; overflow-wrap: anywhere }
+.hero strong { font: 700 27px/1.1 var(--title); color: var(--gold); margin-right: 12px }
+.hero [data-class="DRUID"] { color: #ff9135 }
+.hero [data-class="WARRIOR"] { color: #d7ae7d }
+.hero [data-class="MAGE"] { color: #69ccf0 }
+.hero [data-class="ROGUE"] { color: #fff569 }
+.hero [data-class="SHAMAN"] { color: #55a9ff }
+.hero [data-class="PALADIN"] { color: #f58cba }
+.hero [data-class="HUNTER"] { color: #abd473 }
+.hero [data-class="WARLOCK"] { color: #b7a3ef }
+.hero [data-class="PRIEST"] { color: #fff }
+.hero span, .time span { color: #c9b698; font-size: 16px }
+.time { margin-left: auto; text-align: right }
+.time span { display: block }
+.time .short-date { display: none }
+.ledger { padding: 22px 28px 20px; border-top: 2px solid #67411e }
+.facts { gap: 6px 24px; flex-wrap: wrap; font-weight: 700; color: #4c2409 }
+.forms { margin-top: 4px; font-size: 16px; font-weight: 400 }
+.ledger p { margin-top: 14px }
+.alert { color: #7a180e }
+.timeline { margin-top: 17px; border-top: 1px solid #97632999 }
+.timeline li { display: grid; grid-template-columns: 52px 32px 1fr auto; align-items: center; gap: 16px; padding: 13px 0 }
+.timeline li + li { border-top: 1px solid #97632940 }
+.timeline .game-icon { width: 30px; height: 30px; box-shadow: 0 0 0 2px #603919, 0 2px 6px #40211185 }
+.timeline strong { font-weight: 700; overflow-wrap: anywhere }
+.timeline time, .timeline li > span:last-child { font-size: 16px; color: #654120 }
+.timeline li > span:last-child { text-align: right }
+.spell em { margin-left: 5px }
+.loading { text-align: center; color: var(--gold) }
+
+@media (min-width: 1000px) {
+  .populated .camp {
+    height: clamp(288px, 26vw, 405px); padding-top: clamp(42px, 3.75vw, 68px);
+    background-position: center 79%;
+  }
+  .populated main { padding-top: 30px }
+  .populated .chapter { margin: 24px 0 14px }
+  .populated h1 { font-size: clamp(65px, 5.7vw, 104px) }
+}
+@media (max-width: 1040px) {
+  .welcome { grid-template-columns: 1.15fr 1fr; gap: 20px }
+  .quest { padding: 28px }
+  .commands { padding: 27px 24px }
+  .spell { gap: 13px }
+  .stat { gap: 13px; padding-inline: 16px }
+  .stat strong { font-size: 27px }
+  .stat .game-icon { width: 36px; height: 36px }
+}
+@media (max-width: 840px) {
+  .wrap { width: min(94%, 700px) }
+  .top { gap: 18px; height: 68px }
+  .brand { gap: 12px }
+  .brand img { width: 85px; height: 70px; margin-top: 13px }
+  .brand span { font-size: 20px }
+  .status { font-size: 14px; gap: 7px }
+  .ruby { min-width: 118px; padding: 8px 11px; font-size: 16px; gap: 8px }
+  .camp { height: max(47vw, 292px); padding-top: 8vw; background-position: center 87% }
+  h1 { font-size: 8.8vw }
+  .welcome { grid-template-columns: 1fr }
+  .quest, .commands { padding: 28px 33px }
+  .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 0 }
+  .stat:nth-child(odd) { border-left: 0 }
+  .stat { padding-inline: 24px; gap: 18px }
+  .tools { flex-wrap: wrap; gap: 10px 18px }
+  .timeline li { grid-template-columns: 42px 32px 1fr; gap: 4px 14px }
+  .timeline li > span:last-child { grid-column: 3; text-align: left; font-size: 14px }
+  .hero span { display: block }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px }
+  .wrap { width: 91% }
+  .top { height: 59px; gap: 14px }
+  .brand span { font-size: 15px; line-height: 1.15 }
+  .brand em { display: block; font-size: 14px }
+  .brand { gap: 6px }
+  .brand img { width: 76px; height: 66px; margin-top: 12px }
+  .camp {
+    height: clamp(287px, 71vw, 376px); padding-top: clamp(36px, 9.5vw, 54px);
+    background-image: linear-gradient(#07071473, transparent 40%, transparent 85%, #1109069e),
+      radial-gradient(ellipse 52% 28% at 50% 25%, #0004218f, transparent), url('/wow/mobile.jpg');
+    background-position: center 84%;
+  }
+  h1 { font-size: clamp(46px, 11vw, 68px) }
+  h1 small { font-size: .32em }
+  .rail i { width: 24px; height: 24px }
+  .rail i::before { inset: 3px }
+  main { padding-block: 30px 32px }
+  .quest { padding: 24px 20px 26px }
+  .quest::before { background-size: 154px }
+  .quest-heading { gap: 13px; margin-bottom: 12px }
+  .quest h2, .commands h2, .chapter { font-size: 29px }
+  .mark { font-size: 38px; width: 37px; height: 37px; line-height: 37px }
+  .quest h3 { margin-top: 14px; font-size: 21px }
+  .objectives li { padding-left: 18px; line-height: 1.35; margin-block: 8px }
+  .objectives li::before { top: 7px; width: 6px; height: 6px }
+  .preview { margin-top: 16px }
+  .commands { padding: 24px 22px 14px }
+  .commands h2 { margin-bottom: 4px }
+  .spell { padding-block: 14px }
+  .spell-label { font-size: 14px }
+  .spell strong { font-size: 17px }
+  .tools { font-size: 14px; margin-bottom: 16px }
+  .tools .text-button:last-child { margin-left: 0 }
+  .tabs { margin: 0; gap: 3px }
+  .tabs button { font-size: 15px; gap: 8px; padding: 10px; max-width: 100% }
+  .tabs .game-icon { width: 20px; height: 20px }
+  .totals { padding: 21px 0; gap: 20px 0 }
+  .stat { padding-inline: 14px; gap: 11px; font-size: 14px }
+  .stat .game-icon, .timeline .game-icon { width: 28px; height: 28px }
+  .stat strong { font-size: 22px }
+  .chapter { margin: 24px 0 15px }
+  .session { margin-top: 15px }
+  summary { padding: 14px; gap: 11px }
+  summary .game-icon { height: 37px; width: 37px }
+  .hero strong { font-size: 23px; margin-right: 0 }
+  .hero span, .time, .time span { font-size: 13px }
+  .time { max-width: 35% }
+  .time .long-date { display: none }
+  .time .short-date { display: inline }
+  summary i { width: 9px; height: 9px }
+  .ledger { padding: 17px }
+  .facts { gap: 3px 14px; font-size: 15px }
+  .forms { margin-top: 9px; font-size: 14px }
+  .timeline li { grid-template-columns: 37px 28px 1fr; gap: 3px 10px }
+  .timeline time { font-size: 14px }
+  footer { flex-direction: column; font-size: 13px; gap: 6px; padding-top: 18px }
+}
+@media (max-width: 485px) {
+  .top { gap: 10px }
+  .ruby { min-width: 0; padding: 8px 11px }
+  .ruby span { display: none }
+  .ruby svg { width: 19px; height: 19px }
+  .tabs button { font-size: 14px; padding: 10px 8px; gap: 8px }
+}
+@media (max-width: 365px) {
+  .brand span { display: none }
+  .stat { font-size: 13px; gap: 9px }
+  .stat strong { font-size: 19px }
+  .tabs button:first-child .game-icon { display: none }
+  .status { font-size: 13px }
+  .tools { gap: 8px 12px }
+}

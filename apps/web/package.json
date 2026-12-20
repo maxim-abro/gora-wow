@@ -1,9 +1,11 @@
 {
   "name": "@gora-wow/web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
+    "predev": "node ../../scripts/wow-art.mjs",
+    "prebuild": "node ../../scripts/wow-art.mjs",
     "dev": "nuxt dev --host 127.0.0.1 --port 3127",
     "build": "nuxt build",
     "start": "NITRO_HOST=127.0.0.1 NITRO_PORT=3127 node .output/server/index.mjs",
@@ -13,7 +15,8 @@
     "nuxt": "^4.7.1",
     "vue": "^3.5.0",
     "luaparse": "0.3.1",
-    "@fontsource-variable/manrope": "^5.3.2"
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/pt-sans": "^5.3.1"
   },
   "devDependencies": {
     "@types/luaparse": "^0.2.13",
