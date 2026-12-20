@@ -46,6 +46,7 @@ export type Moment = Partial<Position> & {
   t: number
   level?: number
   zone?: string
+  subzone?: string
   name?: string
   text?: string
   id?: number
