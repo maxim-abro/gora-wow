@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Session } from '../../shared/journal'
-import { classes, classIcon, icons, label, clock, duration, day, shortDay } from '../format'
+import { classes, classIcon, clock, duration, day, shortDay } from '../format'
 
 const { sessions } = defineProps<{ sessions: Session[] }>()
 const emit = defineEmits<{ route: [session: Session] }>()
@@ -42,22 +42,8 @@ const totals = computed(() => {
       </summary>
       <div class="paper ledger">
         <SessionMetrics v-if="s.metrics" :session="s" />
-        <div class="events-heading">
-          <h3>События</h3>
-          <button v-if="s.points || s.highlights.some(e => e.map)" class="route-link" @click="emit('route', s)">
-            <GameIcon icon="inv_misc_map_01" /> Открыть карту ›
-          </button>
-        </div>
         <p v-if="s.warnings" class="alert">Ошибки записи ({{ s.warnings }}). Данные могут быть неполными.</p>
-        <ol v-if="s.highlights.length" class="timeline">
-          <li v-for="(e, i) in s.highlights" :key="i">
-            <time>{{ clock(e.t) }}</time>
-            <GameIcon :icon="icons[e.kind] || 'inv_misc_book_07'" />
-            <strong>{{ label(e) }}</strong>
-            <span v-if="e.kind !== 'zone'">{{ e.zone }}</span>
-          </li>
-        </ol>
-        <p v-else>За эту сессию пока нет заметных событий.</p>
+        <SessionEvents :session="s" @route="emit('route', s)" />
       </div>
     </details>
   </div>

@@ -57,7 +57,13 @@ export type Moment = Partial<Position> & {
   name?: string
   text?: string
   id?: number
-  after?: { id: number, link?: string }
+  before?: GearItem
+  after?: GearItem
+  count?: number
+  rewardXP?: number
+  acceptedAt?: number
+  turnedInAt?: number
+  inQuestLog?: boolean
   slot?: number
   result?: number
   value?: number

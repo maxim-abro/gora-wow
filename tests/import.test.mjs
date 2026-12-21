@@ -21,6 +21,14 @@ test('file import is idempotent and reload joins the correct character session',
   assert.equal(druid.name, 'Лира')
   assert.equal(druid.xp, 180)
   assert.equal(druid.quests, 1)
+  assert.deepEqual(druid.highlights.filter(e => ['accepted', 'quest', 'removed'].includes(e.kind))
+    .map(e => [e.kind, e.id]), [['accepted', 401], ['quest', 401]])
+  const loot = druid.highlights.find(e => e.kind === 'loot')
+  assert.equal(loot.name, 'Руда')
+  assert.equal(loot.id, 123)
+  assert.equal(loot.count, 3)
+  assert.equal(loot.link, undefined)
+  assert.equal(druid.metrics.items, 3)
   assert.equal(druid.gold, 1500)
   assert.equal(druid.deaths, 1)
   assert.equal(druid.metrics.questXP, 90)
@@ -155,4 +163,35 @@ test('existing sessions count only unique rank gains, including across reloads',
   assert.equal(b.events, 1)
   assert.equal(b.highlights[0].value, 52)
   assert.deepEqual(read(), [a, b])
+})
+
+test('quests with identical titles keep distinct IDs and pair only within a character across sessions', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'gora-wow-quests-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  cpSync('.local/fixture', dir, { recursive: true })
+  const file = join(dir, 'WTF/Account/Demo/SavedVariables/GoraChronicle.lua')
+  const segment = (id, started, events) => `{
+    id="${id}",session="${id}",startedAt=${started},endedAt=${started+90},
+    xpGained=0,quests=0,deaths=0,initial={level=15},final={level=15},
+    events={${events}},route={}
+  }`
+  const first = segment('first', 10, '{kind="accepted",id=92910,name="Урожай жнецов",t=20}')
+  const second = segment('second', 140, `
+    {kind="accepted",id=92909,name="Урожай жнецов",t=180},
+    {kind="quest",id=92910,name="Урожай жнецов",t=183,rewardXP=800},
+    {kind="removed",id=92910,t=183}
+  `)
+  const other = segment('other', 40, '{kind="quest",id=92910,name="Урожай жнецов",t=80}')
+  writeFileSync(file, `GoraChronicleDB={schema=1,characters={
+    A={name="A",class="WARRIOR",activeQuests={[92909]="Урожай жнецов"},segments={${first},${second}}},
+    B={name="B",class="DRUID",segments={${other}}}
+  }}`)
+  const [last, unrelated, start] = readChronicle(dir, dir).sessions
+  assert.equal(start.highlights[0].turnedInAt, 183)
+  assert.equal(unrelated.highlights[0].acceptedAt, undefined)
+  assert.equal(last.highlights[0].id, 92909)
+  assert.equal(last.highlights[0].turnedInAt, undefined)
+  assert.equal(last.highlights[0].inQuestLog, true)
+  assert.equal(last.highlights[1].id, 92910)
+  assert.equal(last.highlights[1].acceptedAt, 20)
 })

@@ -25,6 +25,7 @@ advance(270)
 xp = 990
 fire("PLAYER_XP_UPDATE", "player")
 fire("QUEST_ACCEPTED", 401)
+fire("CHAT_MSG_LOOT", "|Hitem:123:0|h[Руда]|h x3.", nil,nil,nil,nil,nil,nil,nil,nil,nil,nil, guid)
 fire("QUEST_REMOVED", 401)
 fire("QUEST_TURNED_IN", 401, 90, 1500)
 money = money + 1500

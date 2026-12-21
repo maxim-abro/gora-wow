@@ -27,7 +27,7 @@ function collect(db: DatabaseSync, file: string) {
   }
 }
 
-const highlights = new Set(['level', 'note', 'photo', 'quest', 'enter', 'bossEnd', 'death', 'equipment', 'skill', 'zone'])
+const highlights = new Set(['level', 'note', 'photo', 'accepted', 'quest', 'loot', 'enter', 'bossEnd', 'death', 'equipment', 'skill', 'zone'])
 
 function addFormTimes(s: Segment, session: Session, names: Map<string, string>) {
   if (!['DRUID', 'WARRIOR'].includes(session.className)) return
@@ -106,6 +106,8 @@ function uniqueSkillGain(e: Moment, sessionId: string, seen: Set<string>) {
 function sessions(db: DatabaseSync) {
   const skillGains = new Set<string>()
   const combatOpen = new Set<string>()
+  // A quest can span several sessions. Localized titles are not unique.
+  const pending = new Map<string, Map<number, Moment>>()
   const formNames = new Map<string, string>()
   const result = new Map<string, Session>()
   const latest = new Map<string, Session>()
@@ -136,12 +138,25 @@ function sessions(db: DatabaseSync) {
     session.gold += (s.final.money ?? 0) - (s.initial.money ?? 0)
     session.points += s.route.length
     session.warnings += Object.values(s.errors || {}).reduce((a, b) => a + b, 0)
+    const quests = pending.get(session.character) ?? new Map<number, Moment>()
+    pending.set(session.character, quests)
     for (const e of s.events) {
       if (e.kind === 'skill' && !uniqueSkillGain(e, id, skillGains)) continue
       session.events++
+      if (e.kind === 'removed' && e.id) quests.delete(e.id)
       if (!highlights.has(e.kind)) continue
       // Level-up events contain their own inventory snapshot. Keep the timeline compact.
-      const { snapshot, ...moment } = e
+      const { snapshot, link, ...moment } = e
+      if (e.kind === 'loot') moment.name = link?.match(/\[([^\]]+)\]/)?.[1] || e.name
+      if (e.kind === 'accepted' && e.id) quests.set(e.id, moment)
+      if (e.kind === 'quest' && e.id) {
+        const accepted = quests.get(e.id)
+        if (accepted && accepted.t <= e.t) {
+          accepted.turnedInAt = e.t
+          moment.acceptedAt = accepted.t
+        }
+        quests.delete(e.id)
+      }
       session.highlights.push(moment)
     }
     const previous = latest.get(session.character)
@@ -157,6 +172,15 @@ function sessions(db: DatabaseSync) {
       latest.set(session.character, session)
     }
     result.set(id, session)
+  }
+  // Only the latest quest log can confirm an outstanding quest is still active.
+  for (const row of db.prepare("SELECT guid, content ->> 'activeQuests' AS active FROM profiles").iterate()) {
+    const quests = pending.get(String(row.guid))
+    if (!quests?.size || !row.active) continue
+    const active = JSON.parse(String(row.active))
+    for (const [id, accepted] of quests) {
+      if (active[id]) accepted.inQuestLog = true
+    }
   }
   for (const session of result.values()) finishMetrics(session)
   return Array.from(result.values()).reverse().sort((a, b) => b.end - a.end)

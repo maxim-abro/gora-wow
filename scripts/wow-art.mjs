@@ -85,7 +85,10 @@ const icons = [
 await mkdir(target, { recursive: true })
 try {
   const catalog = await talentCatalog(target)
-  for (const talent of Object.values(catalog)) icons.push(talent.icon)
+  for (const tree of Object.values(catalog).flat()) {
+    artwork['talents-' + tree.id + '.jpg'] = 'https://wow.zamimg.com/images/wow/talents/backgrounds/classic/' + tree.id + '.jpg'
+    for (const node of tree.nodes) icons.push(node.icon)
+  }
 } catch (error) {
   console.warn('WoW • Справочник талантов • ' + error.message)
 }

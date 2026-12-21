@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Position, RouteData, Session } from '../../shared/journal'
 import { buildItinerary, type Stop } from '../itinerary'
-import { clock, day, icons, label } from '../format'
+import { clock, day, eventClock, icons, label } from '../format'
+import { eventLink } from '../wowhead'
 
 const { sessions, examples } = defineProps<{ sessions: Session[], examples?: Record<string, RouteData> }>()
 const routeId = defineModel<string>('routeId', { required: true })
@@ -17,7 +18,9 @@ const agenda = ref<HTMLOListElement>()
 const zoom = ref(false)
 const viewport = ref<HTMLDivElement>()
 
-const itinerary = computed(() => buildItinerary(data.value?.route ?? [], data.value ? session.value.highlights : []))
+// A loot-heavy session should not pause the route for every item in the bags.
+const stops = computed(() => session.value.highlights.filter(e => e.kind !== 'loot'))
+const itinerary = computed(() => buildItinerary(data.value?.route ?? [], data.value ? stops.value : []))
 const steps = computed(() => itinerary.value.steps)
 const zones = computed(() => Array.from(itinerary.value.zones.keys()))
 const position = computed(() => steps.value[cursor.value])
@@ -220,8 +223,11 @@ watch([() => session.value.id, () => session.value.end, () => session.value.poin
           <li v-for="(e, i) in events" :key="i">
             <button :aria-pressed="active === i" @click="select(i)">
               <GameIcon :icon="icons[e.kind] || 'inv_misc_map_01'" />
-              <span><time>{{ clock(e.t) }}</time>{{ stopLabel(e) }}</span>
+              <span><time>{{ eventClock(e.t) }}</time>{{ stopLabel(e) }}</span>
             </button>
+            <WowheadLink v-if="eventLink(e)" :href="eventLink(e)" :name="stopLabel(e)" @click="playing = false">
+              <span class="sr-only">Открыть</span>
+            </WowheadLink>
           </li>
         </ol>
         <p v-else>В этой локации нет событий с координатами.</p>

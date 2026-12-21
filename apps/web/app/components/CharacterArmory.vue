@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Attributes, GearItem, Session } from '../../shared/journal'
+import { wowhead } from '../wowhead'
 import { classes, classIcon, clock, day, money } from '../format'
 
 const { hero } = defineProps<{ hero: Session }>()
@@ -79,7 +80,7 @@ watch(item, v => { if (!v) dialog.value?.close() })
         <div><i :style="{ width: Math.min(100, 100 * snap.xp / snap.cap) + '%' }" /></div>
       </div>
     </div>
-    <ActiveTalents :snapshot="snap" />
+    <ActiveTalents :snapshot="snap" :class-name="hero.className" />
     <div class="equipment">
       <div class="dressing" :style="portrait ? { backgroundImage: 'url(/wow/scene-' + portrait + '.jpg)' } : {}">
         <figure v-if="portrait">
@@ -140,7 +141,10 @@ watch(item, v => { if (!v) dialog.value?.close() })
       <p v-for="(amount, key) in item.bonuses" :key="key" class="bonus">{{ amount > 0 ? '+' : '' }}{{ amount }} {{ bonus(key) }}</p>
       <p v-if="item.durability != null && item.durabilityMax">Прочность {{ item.durability }} / {{ item.durabilityMax }}</p>
       <p v-if="item.required">Требуется уровень {{ item.required }}</p>
-      <small>ID {{ item.id }}</small>
+      <div class="item-links">
+        <small>ID {{ item.id }}</small>
+        <WowheadLink :href="wowhead('item', item.id)" :name="title(item)" />
+      </div>
     </div>
   </dialog>
 </template>

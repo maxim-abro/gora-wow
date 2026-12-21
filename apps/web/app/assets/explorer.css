@@ -105,7 +105,8 @@
 .item-name h3 { font: 700 21px/1.1 'PT Sans', sans-serif; overflow-wrap: anywhere }
 .tooltip .bonus { color: #42f247 }
 .tooltip .ilvl { color: #ffce49 }
-.tooltip small { display: block; color: #b4b1b8; margin-top: 13px }
+.item-links { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; padding-top: 10px; border-top: 1px solid #494251 }
+.item-links small { color: #b4b1b8 }
 
 /* Zone atlas */
 .atlas-head { padding-block: 17px }
@@ -166,7 +167,10 @@
 .stops h3 { display: flex; justify-content: space-between; align-items: center; font-size: 30px; margin-bottom: 10px; padding-inline: 6px }
 .stops h3 small { font: 700 15px 'PT Sans', sans-serif; color: #75411b; font-variant-numeric: tabular-nums }
 .stops ol { overscroll-behavior: contain; overflow-y: auto; position: relative; flex: 1 1 0; height: 0; scrollbar-color: #87502f #d7b16b; scrollbar-width: thin }
-.stops li { border-top: 1px solid #76472a52 }
+.stops li { display: flex; align-items: center; border-top: 1px solid #76472a52 }
+.stops li .wowhead { display: grid; place-content: center; width: 32px; height: 38px; flex: none }
+.stops li .wowhead svg { margin: 0; width: 17px; height: 17px }
+.stops li .wowhead:hover { background: #a0501327 }
 .stops button { text-align: left; width: 100%; padding: 12px 8px; gap: 14px; font-weight: 700; line-height: 1.23; overflow-wrap: anywhere }
 .stops button:hover, .stops button[aria-pressed=true] { background: #a0501327; color: #74230a }
 .stops button[aria-pressed=true] { box-shadow: inset 3px 0 #873511; background: linear-gradient(90deg, #ab4d1f42, #a0501317) }

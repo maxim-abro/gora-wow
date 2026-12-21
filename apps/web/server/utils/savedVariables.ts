@@ -16,9 +16,8 @@ export interface Segment {
   events: (Moment & {
     snapshot?: Snapshot
     active?: boolean
-    rewardXP?: number
     delta?: number
-    count?: number
+    link?: string
   })[]
   route: RoutePoint[]
   maps?: Record<number, string>
