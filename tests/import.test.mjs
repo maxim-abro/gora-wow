@@ -19,6 +19,10 @@ test('file import is idempotent and reload joins the correct character session',
   const [warrior, druid] = data.sessions
   assert.equal(warrior.level, 11)
   assert.equal(druid.name, 'Лира')
+  assert.equal(druid.intervals.length, 2)
+  assert.equal(druid.intervals[0].start, druid.start)
+  assert.equal(druid.intervals[1].end, druid.end)
+  assert.equal(druid.intervals.reduce((sum, i) => sum + i.end - i.start, 0), druid.duration)
   assert.equal(druid.xp, 180)
   assert.equal(druid.quests, 1)
   assert.deepEqual(druid.highlights.filter(e => ['accepted', 'quest', 'removed'].includes(e.kind))

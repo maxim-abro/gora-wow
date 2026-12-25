@@ -41,6 +41,7 @@ function stats(...values: number[]) {
 export const example: Session[] = [
   {
     id: 'preview-1', character: 'example-druid', name: 'Лира', className: 'DRUID',
+    intervals: [{ start: first, end: first + 4920 }],
     level: 30, start: first, end: first + 4920, duration: 4920, xp: 12640,
     quests: 2, deaths: 0, gold: 5300, points: forest.length + barrens.length, events: 165, warnings: 0,
     zone: 'Степи', forms: { 'Облик кошки': 3000, 'Облик медведя': 1320, 'Обычный облик': 600 },
@@ -78,6 +79,7 @@ export const example: Session[] = [
   },
   {
     id: 'preview-2', character: 'example-warrior', name: 'Бран', className: 'WARRIOR',
+    intervals: [{ start: second, end: second + 2580 }],
     level: 11, start: second, end: second + 2580, duration: 2580, xp: 4120,
     quests: 1, deaths: 1, gold: -1150, points: coast.length, events: 110, warnings: 0,
     zone: 'Дуротар', forms: { 'Боевая стойка': 2100, 'Оборонительная стойка': 480 },

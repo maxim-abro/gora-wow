@@ -121,7 +121,7 @@ function sessions(db: DatabaseSync) {
     const session: Session = result.get(id) ?? {
       id, character: String(row.guid), name: String(row.name), className: String(row.class),
       start: s.startedAt, end: 0, duration: 0, level: 0, xp: 0, quests: 0, deaths: 0, gold: 0,
-      metrics: emptyMetrics(s.initial.level),
+      intervals: [], metrics: emptyMetrics(s.initial.level),
       points: 0, warnings: 0, events: 0, forms: Object.create(null), highlights: [],
     }
     addFormTimes(s, session, formNames)
@@ -129,6 +129,7 @@ function sessions(db: DatabaseSync) {
     if (open) combatOpen.add(id)
     else combatOpen.delete(id)
     session.end = s.endedAt
+    session.intervals.push({ start: s.startedAt, end: s.endedAt })
     session.duration += s.endedAt - s.startedAt
     session.level = s.final.level || s.initial.level
     session.zone = s.final.zone || s.initial.zone

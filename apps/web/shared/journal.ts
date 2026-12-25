@@ -96,6 +96,7 @@ export type Session = {
   start: number
   end: number
   duration: number
+  intervals: { start: number, end: number }[]
   xp: number
   quests: number
   deaths: number

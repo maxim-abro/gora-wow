@@ -201,13 +201,13 @@ dialog::backdrop { background: #080506b8; backdrop-filter: blur(3px) }
   color: #ffdf86; box-shadow: inset 0 0 0 2px #30140a, inset 0 2px 6px #ffc7534d;
 }
 .tabs .game-icon { width: 25px; height: 25px }
-.totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 24px 0 }
+.totals { display: grid; grid-template-columns: 1.2fr 1.1fr .85fr .85fr; padding: 24px 0 }
 .stat { padding-inline: clamp(20px, 2.5vw, 40px); gap: 20px; line-height: 1.2; color: #dec8a8; font-size: 16px }
 .stat + .stat { border-left: 1px solid #775d3988 }
 .stat strong { display: block; font: 700 31px/1.1 var(--title); color: var(--gold); margin-top: 4px; font-variant-numeric: lining-nums }
 .chapter { display: flex; align-items: center; gap: 20px; color: var(--gold); margin: 33px 0 20px }
 .chapter::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #947443ad, #9474431a) }
-.session { margin-top: 18px; padding: 4px }
+.session { padding: 4px }
 summary { list-style: none; gap: 20px; padding: 19px 26px; border-radius: 4px }
 summary::-webkit-details-marker { display: none }
 summary i { width: 11px; height: 11px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; margin-bottom: 6px }
@@ -226,7 +226,6 @@ details[open] > summary i { transform: rotate(225deg); margin-block: 6px 0 }
 .hero span, .time span { color: #c9b698; font-size: 16px }
 .time { margin-left: auto; text-align: right }
 .time span { display: block }
-.time .short-date { display: none }
 .ledger { padding: 22px 28px 20px; border-top: 2px solid #67411e }
 .events-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px }
 .events-heading h3 { font-size: 26px }
@@ -325,14 +324,11 @@ details[open] > summary i { transform: rotate(225deg); margin-block: 6px 0 }
   .stat .game-icon, .timeline .game-icon { width: 28px; height: 28px }
   .stat strong { font-size: 22px }
   .chapter { margin: 24px 0 15px }
-  .session { margin-top: 15px }
   summary { padding: 14px; gap: 11px }
   summary .game-icon { height: 37px; width: 37px }
   .hero strong { font-size: 23px; margin-right: 0 }
   .hero span, .time, .time span { font-size: 13px }
   .time { max-width: 35% }
-  .time .long-date { display: none }
-  .time .short-date { display: inline }
   summary i { width: 9px; height: 9px }
   .ledger { padding: 17px }
   .timeline li { grid-template-columns: 51px 28px 1fr; gap: 3px 10px }
