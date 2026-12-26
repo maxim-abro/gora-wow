@@ -1,6 +1,8 @@
+import { heatZones } from '../../shared/heat.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { summarizeInterval } from './history.ts'
 import { addMetrics, emptyMetrics, finishMetrics } from './metrics.ts'
 import { parseSave, type Segment } from './savedVariables.ts'
 import type { Attributes, Chronicle, Moment, RouteData, Session, StatSample } from '../../shared/journal.ts'
@@ -121,7 +123,7 @@ function sessions(db: DatabaseSync) {
     const session: Session = result.get(id) ?? {
       id, character: String(row.guid), name: String(row.name), className: String(row.class),
       start: s.startedAt, end: 0, duration: 0, level: 0, xp: 0, quests: 0, deaths: 0, gold: 0,
-      intervals: [], metrics: emptyMetrics(s.initial.level),
+      intervals: [], alive: null, metrics: emptyMetrics(s.initial.level),
       points: 0, warnings: 0, events: 0, forms: Object.create(null), highlights: [],
     }
     addFormTimes(s, session, formNames)
@@ -129,7 +131,10 @@ function sessions(db: DatabaseSync) {
     if (open) combatOpen.add(id)
     else combatOpen.delete(id)
     session.end = s.endedAt
-    session.intervals.push({ start: s.startedAt, end: s.endedAt })
+    const previous = latest.get(session.character)
+    const summary = summarizeInterval(s, previous?.alive)
+    session.intervals.push(summary.interval)
+    session.alive = summary.alive
     session.duration += s.endedAt - s.startedAt
     session.level = s.final.level || s.initial.level
     session.zone = s.final.zone || s.initial.zone
@@ -160,7 +165,6 @@ function sessions(db: DatabaseSync) {
       }
       session.highlights.push(moment)
     }
-    const previous = latest.get(session.character)
     if (!previous || session.end >= previous.end) {
       const stats = resolveStats(s, previous?.armory)
       if (previous) delete previous.armory
@@ -238,6 +242,28 @@ export function readRoute(id: string, dir = resolve(process.env.GORA_WOW_DATA ||
       data.route.push(...segment.route)
     }
     if (found) return data
+  } finally {
+    db.close()
+  }
+}
+
+// Aggregate on demand so the main journal never has to download every route.
+export function readHeat(character: string, dir = resolve(process.env.GORA_WOW_DATA || '.data')) {
+  const file = join(dir, 'chronicle.sqlite')
+  if (!existsSync(file)) return []
+  const db = new DatabaseSync(file, { readOnly: true })
+  try {
+    const rows = db.prepare('SELECT content FROM segments WHERE guid=? ORDER BY started, rowid')
+    function* tracks() {
+      for (const row of rows.iterate(character)) {
+        const s: Segment = JSON.parse(String(row.content))
+        yield {
+          route: s.route, maps: s.maps, end: s.endedAt,
+          entries: s.events.filter(e => e.kind === 'enter').map(e => e.t),
+        }
+      }
+    }
+    return heatZones(tracks())
   } finally {
     db.close()
   }

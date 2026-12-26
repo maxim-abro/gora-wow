@@ -35,6 +35,7 @@ export type Snapshot = StatSample & {
   talentInfo?: Record<number, TalentInfo>
   talentsKnown?: boolean
   inCombat?: boolean
+  dead?: boolean
   afk?: boolean
   money?: number
   zone?: string
@@ -45,7 +46,7 @@ export type Snapshot = StatSample & {
 }
 
 export type Position = { map: number, x: number, y: number }
-export type RoutePoint = Position & { t: number, start?: boolean }
+export type RoutePoint = Position & { t: number, start?: boolean, seenUntil?: number }
 export type RouteData = { route: RoutePoint[], maps: Record<number, string> }
 
 export type Moment = Partial<Position> & {
@@ -60,6 +61,7 @@ export type Moment = Partial<Position> & {
   before?: GearItem
   after?: GearItem
   count?: number
+  aliveSeconds?: number
   rewardXP?: number
   acceptedAt?: number
   turnedInAt?: number
@@ -86,6 +88,29 @@ export type Metrics = {
   skillGains: Record<string, number>
 }
 
+export type LevelSlice = {
+  level: number
+  start: number
+  end: number
+  fromXP?: number
+  toXP?: number
+  xp: number | null
+  kills: number | null
+  deaths: number
+  completed: boolean
+  zone?: string
+}
+
+export type Interval = {
+  start: number
+  end: number
+  levels: LevelSlice[]
+  xp: number
+  xpTicks: [number, number][]
+  kills: number | null
+  killTimes?: number[]
+}
+
 export type Session = {
   metrics: Metrics
   id: string
@@ -96,7 +121,8 @@ export type Session = {
   start: number
   end: number
   duration: number
-  intervals: { start: number, end: number }[]
+  intervals: Interval[]
+  alive: number | null
   xp: number
   quests: number
   deaths: number

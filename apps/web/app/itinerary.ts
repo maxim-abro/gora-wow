@@ -57,3 +57,9 @@ export function buildItinerary(route: RoutePoint[], highlights: Moment[]) {
   }
   return { zones, steps }
 }
+
+export function mapImage(id: number) {
+  if (id >= 1411 && id <= 1458 && id !== 1414 && id !== 1415) return '/wow/zone-' + id + '.jpg'
+  if ([947, 1414, 1415, 2482, 2521, 2548, 2652].includes(id)) return '/wow/zone-' + id + '.webp'
+  return ''
+}

@@ -8,6 +8,7 @@ export default defineNuxtConfig({
     '@fontsource/pt-sans/700.css',
     '~/assets/chronicle.css',
     '~/assets/explorer.css',
+    '~/assets/history.css',
   ],
   app: {
     head: {

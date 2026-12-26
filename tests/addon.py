@@ -53,6 +53,10 @@ assert(s.final.gear[16].durability == 33 and s.final.gear[16].quality == 2)
 assert(s.final.attack == 120 and s.final.armor == 610 and s.final.dodge == nil)
 assert(s.route[1].start and s.route[1].x == 5300 and not s.route[2].start)
 assert(#s.route == 2 and s.final.level == 31)
+assert(s.route[1].seenUntil > s.route[1].t + 270)
+for _, e in ipairs(s.events) do
+    if e.kind == "level" then assert(e.killsAtLevel == 0) end
+end
 assert(count("form") == 1 and count("equipment") == 1 and count("level") == 1)
 assert(count("quest") == 1 and count("note") == 1)
 assert(not journalError())
@@ -250,6 +254,7 @@ fire('PARTY_KILL', 'MY-PET', 'victim-2')
 fire('PARTY_KILL', 'ALLY', 'victim-3')
 fire('PARTY_KILL', secret, secret)
 assert(s.kills.total == 4 and s.kills.personal == 2 and s.kills.unknown == 1)
+assert(#s.killTimes == 4 and s.killTimes[4] == time)
 talentRank = 3
 fire('PLAYER_TALENT_UPDATE')
 fire('TRAIT_CONFIG_UPDATED')

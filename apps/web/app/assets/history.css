@@ -1,0 +1,230 @@
+/* Navigation, map modes and the shared journal frame */
+.top { gap: 14px }
+.sections a { gap: 7px; padding-inline: 9px; font-size: 18px }
+.top .ruby { min-width: 0; padding: 9px 13px }
+.top .ruby span { display: none }
+@media (min-width: 941px) {
+  .brand { gap: 10px; font-size: 20px }
+  .brand img { width: 84px }
+  .top .status { font-size: 0; gap: 0 }
+}
+@media (min-width: 941px) and (max-width: 1140px) {
+  .sections .game-icon { display: none }
+}
+@media (max-width: 940px) {
+  .top { gap: 0 10px }
+  .sections { justify-content: space-evenly }
+  .sections a { padding-inline: 5px }
+}
+@media (max-width: 810px) {
+  .sections .game-icon { display: none }
+}
+@media (max-width: 625px) {
+  .sections { display: grid; grid-template-columns: repeat(3, 1fr) }
+  .sections a { justify-content: center; height: 39px; font-size: 16px; padding-inline: 0 }
+}
+@media (min-width: 438px) and (max-width: 625px) {
+  .sections .game-icon { display: block }
+}
+.layer-bar { display: flex; padding: 5px; margin-bottom: 12px }
+.layer-bar a { flex: 1; align-content: center; padding: 9px 4px; text-align: center; font-weight: 700; color: #dec7a0; line-height: 1.2 }
+.layer-bar a + a { border-left: 1px solid #97754580 }
+.layer-bar a:hover, .layer-bar a[aria-current] { color: #ffde8d; background: linear-gradient(#5c351c88,#94521d88); box-shadow: inset 0 -2px #ffc456 }
+.heat-overlay { position: absolute; inset: 0; width: 100%; height: 100%; background: #0c0a1840 }
+.heat-focus { position: absolute; transform: translate(-50%,-50%); width: 27px; height: 27px; border: 2px solid #fffbd9; border-radius: 50%; box-shadow: inset 0 0 5px #000b, 0 0 5px #151007 }
+.heat-scale, .skull-time { display: flex; justify-content: center; align-items: center; padding: 14px; gap: 14px; color: #eed29c; font-size: 15px }
+.heat-scale i { width: 35%; height: 9px; border: 1px solid #9a7954; border-radius: 2px; background: linear-gradient(90deg, #1a7feb, #34e7cf, #ffe24f, #ff7214, #d30d1e) }
+.pin.skull { z-index: 1; background: #750a02; border-color: #650601; box-shadow: 0 0 0 1px #ffcf90, 0 0 11px 2px #751000 }
+.pin.skull .game-icon { border-color: #e74b25 }
+.pin.skull[aria-pressed=true], .pin.skull:hover { z-index: 2; box-shadow: 0 0 0 3px #fff8ac, 0 0 14px 5px #8c0b00; scale: 1.15; transform-origin: 0 0 }
+.rank, .stage b { display: inline-grid; place-content: center; width: 36px; height: 36px; color: #ffd675; border: 2px solid #ae7438; border-radius: 50%; background: radial-gradient(at 50% 20%, #7d411b, #381509); box-shadow: 0 0 0 1px #4c2412, inset 0 0 5px #270c06 }
+.ledger { padding: 5px; font-variant-numeric: tabular-nums }
+.history-banner, .history-title { display: flex; align-items: center; gap: 20px; padding: 22px 26px; border-bottom: 1px solid #977545 }
+.history-title > span:not(.game-icon) { margin-left: auto; color: #e7c084 }
+.history-title .game-icon { width: 38px; height: 38px }
+.ledger h2 { color: var(--gold); text-shadow: 0 2px 3px #000 }
+.history-banner {
+  position: relative; isolation: isolate; background: #231912 center 42% / cover; text-shadow: 0 1px 3px #000;
+  justify-content: space-between; padding-block: 28px; color: #ebdcc3;
+}
+.history-banner::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0d0807eb, #13090955 40%, #0d0807df 70%), linear-gradient(transparent, #0d090780); z-index: -1 }
+.history-banner h2 { font-size: 36px; margin-bottom: 4px }
+.history-banner .experience { width: 100%; margin-top: 16px }
+.banner-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 34px; font-size: 16px }
+.banner-metrics strong { display: block; font: 700 27px/1.1 var(--title); color: var(--gold); font-variant-numeric: lining-nums }
+.ledger-body { padding: 8px 26px; font-size: 16px }
+.ledger-body small { display: block; font-size: 14px; color: #73401b }
+.ledger-body li { padding-block: 14px; line-height: 1.3 }
+.ledger-body li + li, .level-grid.table-head { border-top: 1px solid #76472a52 }
+.level-grid { display: grid; grid-template-columns: 1.25fr 2fr 1.8fr repeat(4, .9fr); gap: 12px; align-items: center }
+.level-grid.table-head { font-weight: bold; color: #6f3819; border-top: 0; border-bottom: 1px solid #76472a75; padding-block: 9px }
+.level-grid > span { text-align: center }
+.table-head span:nth-child(-n+3) { text-align: left }
+.stage { font-weight: 700; white-space: nowrap; font-size: 18px }
+.stage small { font-weight: 400; white-space: normal; margin-top: 5px }
+.stage b { margin: 0 4px 0 1px }
+.current .stage b { background: radial-gradient(at 50% 20%, #86459f, #261044) }
+.level-time { font-weight: 700 }
+.time-meter { margin-top: 5px; border: 1px solid #633718; border-radius: 3px; background: #472816cd; overflow: hidden }
+.time-meter i { display: block; height: 7px; min-width: 1px; background: linear-gradient(#ffe785, #d58320 58%, #b45715) }
+.current .time-meter i { background: linear-gradient(#dbbaff, #9e51ce 58%, #6f2e92) }
+.compare-row { display: grid; grid-template-columns: auto 1fr 1fr 1.2fr 1fr; gap: 15px; align-items: center; padding: 14px 26px; color: #dbc29e }
+.compare-row + .compare-row { border-top: 1px solid #80613d80 }
+.compare-row strong, .compare-row b { color: var(--gold) }
+.compare-row b { margin-left: 6px; white-space: nowrap }
+.compare-row .game-icon, .death-row .game-icon { width: 34px; height: 34px }
+.life { grid-template-columns: auto 1fr .8fr 1.7fr 1.1fr }
+.death-row { display: grid; align-items: center; grid-template-columns: auto 1.1fr 1fr 1.6fr 1fr .65fr; gap: 16px }
+.death-row button { justify-self: end; font-weight: 700 }
+.empty-log { text-align: center; padding: 45px 10px; font-size: 19px }
+@media (max-width: 1030px) {
+  .compare-row b { display: block; margin: 0 }
+  .level-grid { grid-template-columns: 1.15fr 1.8fr 1.55fr repeat(4, .9fr); gap: 7px }
+  .ledger-body { padding-inline: 18px }
+  .ledger-body, .compare-row { font-size: 15px }
+  .death-row { gap: 10px }
+}
+@media (max-width: 850px) {
+  .history-banner { padding: 18px; gap: 14px }
+  .history-banner h2 { font-size: 30px }
+  .banner-metrics { gap: 14px; font-size: 15px }
+  .banner-metrics strong { font-size: 23px }
+  .level-grid.table-head { display: none }
+  .level-grid { grid-template-columns: 1fr 1.8fr 1.5fr repeat(4, .95fr) }
+  .level-grid [data-label]::before { content: attr(data-label); display: block; font-size: 13px; color: #73401b }
+  .compare-row { padding-inline: 16px; gap: 10px }
+  .stage { font-size: 15px }
+  .stage b { width: 29px; height: 29px; margin-right: 1px }
+}
+@media (max-width: 740px) {
+  .zone-picker { flex: 1; width: auto }
+  .layer-bar a { font-size: 15px }
+  .history-banner { display: block; background-position: center }
+  .history-banner::before { background: linear-gradient(90deg, #0d0807dd, #0d08074d), linear-gradient(transparent, #0d0807ce) }
+  .history-banner .experience { width: min(100%, 310px); margin-left: 0 }
+  .banner-metrics { margin-top: 21px }
+  .compare-row, .life { grid-template-columns: 1fr 1fr 1fr }
+  .compare-row .game-icon { grid-area: 1/1 }
+  .compare-row strong { grid-area: 1/1/2/-1; padding-left: 46px; font-size: 17px }
+  .compare-row b { white-space: normal }
+  .level-grid { grid-template-columns: repeat(4,1fr); gap: 10px 4px }
+  .level-grid .stage, .level-date { grid-column: span 2 }
+  .level-time { grid-column: 1/-1 }
+  .level-date { text-align: right }
+  .stage b { width: 36px; height: 36px }
+  .death-row { grid-template-columns: 36px 1.3fr 1fr; gap: 9px }
+  .death-row div:nth-child(4) { grid-column: 1/3 }
+  .death-row button, .death-row > small { grid-column: 1/-1; justify-self: start }
+  .history-title { flex-wrap: wrap; padding: 16px; gap: 12px }
+  .history-title h2 { font-size: 27px }
+}
+@media (max-width: 490px) {
+  .ledger-body { padding-inline: 12px }
+  .history-title .game-icon { display: none }
+  .heat-scale, .skull-time { gap: 7px; padding: 10px; font-size: 14px }
+  .skull-time { flex-wrap: wrap }
+  .heat-scale i { flex: 1 }
+  .compare-row { font-size: 14px }
+  .ledger .caption { padding-inline: 13px }
+  .stage small, .ledger-body small { font-size: 13px }
+  .layer-bar a { font-size: 14px }
+}
+/* A column is one local calendar week. Keep touch targets legible on small screens. */
+.ledger select {
+  max-width: 100%; background-color: #1c120d; color: var(--gold); border: 1px solid #966939;
+  font: 700 16px 'PT Sans', sans-serif; border-radius: 4px; padding: 6px 12px; cursor: pointer; margin-left: auto;
+}
+.calendar-pad, .chart-pad { padding: 16px 26px; background: #100a0790 }
+.calendar-scroll { position: relative; overflow-x: auto; scrollbar-color: #956632 #211407; scrollbar-width: thin }
+.year-grid { display: grid; gap: 4px; grid-template-columns: 24px repeat(var(--weeks), 1fr); min-width: 890px; color: #d3b88d; font-size: 13px; padding: 3px 4px 7px 0 }
+.year-grid > span { align-self: center; line-height: 1 }
+.month-name { margin-bottom: 4px; font-size: 14px }
+[data-shade] { display: block; aspect-ratio: 1; background: #39291e; border: 1px solid #96653252; border-radius: 3px }
+[data-shade="1"] { background: #85521e }
+[data-shade="2"] { background: #c07921 }
+[data-shade="3"] { background: #f0ad3a }
+[data-shade="4"] { background: #ffe189; box-shadow: 0 0 7px #ffae4566 }
+.year-grid button:hover, .year-grid button:focus-visible, .year-grid button[aria-pressed=true] { outline: 2px solid #ffedc3; outline-offset: 1px }
+.calendar-legend, .calendar-legend span, .chart-title, .day-stats, .periods { display: flex; align-items: center }
+.calendar-legend { justify-content: space-between; margin-top: 6px; color: #d6bd90; font-size: 14px }
+.calendar-legend span { gap: 4px }
+.calendar-legend i { width: 13px }
+.day-stats { justify-content: space-between; padding: 16px 30px; gap: 8px; line-height: 1.25 }
+.day-stats strong { font: 700 24px/1.2 var(--title); font-variant-numeric: lining-nums }
+.day-stats small { display: block; color: #774220; font-size: 15px }
+.day-stats b { font-size: 19px }
+.chart { margin-top: 22px }
+.calendar .history-title, .chart .history-title { padding-block: 14px }
+.periods { gap: 3px; flex-wrap: wrap }
+.periods button { color: #e6d1b4; font-weight: 700; font-size: 16px; padding: 6px 14px; border-radius: 4px; border: 1px solid transparent }
+.periods button[aria-pressed=true], .periods button:hover { color: #ffda84; border-color: #996535; background: linear-gradient(#6f3219, #401609) }
+.chart-title { justify-content: space-between; color: #dcc198; gap: 10px; flex-wrap: wrap; font-size: 16px }
+.chart-title strong { color: var(--gold); font-size: 18px }
+.bar-series {
+  display: flex; margin: 36px 0 28px; height: 110px; gap: 1%;
+  background: repeating-linear-gradient(to top, #94744340 0 1px, transparent 1px 25%);
+  border-bottom: 1px solid #977545;
+}
+.bar-series button { display: flex; flex: 1; min-width: 0; height: 100%; position: relative; align-items: end; justify-content: center; color: #d7be98; font-size: 14px }
+.bar-series button > span { position: absolute; top: calc(100% + 6px) }
+.bar-series i { position: relative; width: min(80%, 68px); min-height: 2px; background: linear-gradient(#ffdb74,#b8691f); border-radius: 3px 3px 0 0; font-style: normal }
+.bar-series button:hover i, .bar-series button[aria-pressed=true] i { box-shadow: 0 0 0 1px #fff3a6, 0 0 12px #fb9b4559; background: linear-gradient(#fff4a8,#e38925) }
+.bar-series button:hover, .bar-series button[aria-pressed=true] { color: #ffe092 }
+.bar-series i.unknown { background: #a2937f }
+.bar-series b { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 5px); white-space: nowrap; color: var(--gold) }
+.bar-series.month b, .bar-series.year b { display: none }
+.bar-series:not(.week) button:is(:hover, :focus-visible) b { display: block; z-index: 1; background: #231912; padding: 2px 6px; border-radius: 4px }
+.bar-series:not(.week) button:nth-child(-n+2) b { transform: none; left: 0 }
+.bar-series:not(.week) button:nth-last-child(-n+2) b { transform: none; left: auto; right: 0 }
+@media (max-width: 940px) {
+  .day-stats { display: grid; grid-template-columns: 1.5fr repeat(5, 1fr) }
+  .day-stats strong { grid-column: 1/-1 }
+  .day-stats b { font-size: 16px }
+  .calendar-pad, .chart-pad, .day-stats { padding-inline: 16px }
+  .year-grid { min-width: 1060px }
+}
+@media (max-width: 740px) {
+  .calendar .history-title { gap: 6px }
+  .ledger select { padding: 6px; font-size: 15px }
+  .periods { order: 3; width: 100% }
+  .periods button { flex: 1; justify-content: center; padding: 5px; font-size: 15px }
+  .day-stats { grid-template-columns: 1.6fr repeat(2, 1fr) }
+  .day-stats strong { font-size: 21px }
+  .bar-series.week b { font-size: 12px }
+  .bar-series.year button:nth-child(even) span, .bar-series.month button:not(:nth-child(5n+1)) span { display: none }
+  .bar-series { gap: 2px }
+  .chart-title strong { font-size: 16px }
+}
+@media (max-width: 600px) {
+  .calendar .game-icon, .bar-series.week b { display: none }
+  .calendar .history-title h2 { font-size: 24px; flex: 1 }
+  .calendar-legend { font-size: 13px; gap: 6px; flex-wrap: wrap }
+  .calendar-legend i { width: 11px }
+  .day-stats b, .day-stats small { font-size: 14px }
+  .chart-title { font-size: 14px }
+  .calendar-pad, .chart-pad, .day-stats { padding-inline: 12px }
+}
+.area-total { color: #dec7a0; font-size: 16px }
+.area-total b { color: var(--gold); white-space: nowrap }
+.area-heading .zone-picker { min-width: 0 }
+.area-heading .zone-picker select { text-overflow: ellipsis }
+.area-heading .session-picker, .area-total { flex: none }
+.calendar-scroll .year-grid > span:not(.month-name) { position: sticky; left: 0; background: #180f0b; z-index: 1; box-shadow: 0 0 4px 2px #180f0b }
+@media (max-width: 740px) {
+  .area-heading .zone-picker { flex: 1 1 calc(100% - 50px) }
+  .area-heading .session-picker, .area-total { margin: 0; width: auto; font-size: 14px }
+}
+
+.region-list { padding: 6px }
+.region-list button { width: 100%; gap: 16px; padding: 10px 20px; font-size: 16px; text-align: left }
+.region-list button + button { border-top: 1px solid #80613d80 }
+.region-list button:is(:hover, [aria-pressed=true]) { color: #ffda84; background: #d6862730 }
+.region-list button > span:first-child { width: 30%; overflow-wrap: anywhere }
+.region-list .time-meter { flex: 1; margin: 0 }
+.region-list strong { min-width: 135px; text-align: right; color: var(--gold) }
+@media (max-width: 600px) {
+  .region-list button { flex-wrap: wrap; padding: 10px; font-size: 14px; gap: 6px }
+  .region-list button > span:first-child { width: auto; flex: 1 }
+  .region-list .time-meter { order: 3; flex-basis: 100% }
+  .region-list strong { min-width: auto }
+}

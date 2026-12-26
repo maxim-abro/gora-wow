@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { Position, RouteData, Session } from '../../shared/journal'
-import { buildItinerary, type Stop } from '../itinerary'
+import { buildItinerary, mapImage, type Stop } from '../itinerary'
 import { clock, day, eventClock, icons, label } from '../format'
 import { eventLink } from '../wowhead'
 
-const { sessions, examples } = defineProps<{ sessions: Session[], examples?: Record<string, RouteData> }>()
+const { sessions, examples, replay } = defineProps<{
+  sessions: Session[], examples?: Record<string, RouteData>, replay?: { id: string, time: number }
+}>()
 const routeId = defineModel<string>('routeId', { required: true })
 const session = computed(() => sessions.find(s => s.id === routeId.value) || sessions[0]!)
 const data = shallowRef<RouteData>()
@@ -30,12 +32,7 @@ const events = computed(() => area.value?.events ?? [])
 const active = computed(() => position.value?.active ?? -1)
 const mapName = (id: number) => data.value?.maps[id] || itinerary.value.zones.get(id)?.events.find(e => e.zone)?.zone
   || (zones.value.length === 1 && session.value.zone) || 'Карта ' + id
-const background = computed(() => {
-  const id = zone.value
-  if (id >= 1411 && id <= 1458 && id !== 1414 && id !== 1415) return '/wow/zone-' + id + '.jpg'
-  if ([947, 1414, 1415, 2482, 2521, 2548, 2652].includes(id)) return '/wow/zone-' + id + '.webp'
-  return ''
-})
+const background = computed(() => mapImage(zone.value))
 watch(zone, () => { unavailable.value = false })
 
 const line = computed(() => {
@@ -49,7 +46,7 @@ const line = computed(() => {
 const clusters = computed(() => {
   const cells = new Map<string, number[]>()
   events.value.forEach((e, i) => {
-    const key = Math.round(e.x / 390) + '-' + Math.round(e.y / 560)
+    const key = (e.kind === 'death' ? 'death-' : '') + Math.round(e.x / 390) + '-' + Math.round(e.y / 560)
     const group = cells.get(key) || []
     group.push(i)
     cells.set(key, group)
@@ -153,7 +150,17 @@ watch([() => session.value.id, () => session.value.end, () => session.value.poin
     const path = examples ? examples[s.id] : await $fetch<RouteData>('/api/route', {
       query: { id: s.id }, signal: controller.signal,
     })
-    if (!controller.signal.aborted) data.value = path
+    if (controller.signal.aborted) return
+    data.value = path
+    if (replay?.id === s.id) {
+      for (const z of itinerary.value.zones.values()) {
+        const death = z.events.find(e => e.kind === 'death' && e.t === replay.time)
+        if (death) {
+          seek(death.step)
+          break
+        }
+      }
+    }
   } catch {
     if (!controller.signal.aborted) failed.value = true
   }
@@ -192,7 +199,7 @@ watch([() => session.value.id, () => session.value.end, () => session.value.poin
               <svg viewBox="0 0 10000 10000" preserveAspectRatio="none" aria-hidden="true">
                 <path :d="line" class="outline" /><path :d="line" />
               </svg>
-              <button v-for="pin in pins" :key="pin.index" class="pin" :style="place(pin.event)" :aria-pressed="pin.active"
+              <button v-for="pin in pins" :key="pin.index" class="pin" :class="{ skull: pin.event.kind === 'death' }" :style="place(pin.event)" :aria-pressed="pin.active"
                 :aria-label="stopLabel(pin.event)" :title="stopLabel(pin.event)" @click="select(pin.index)">
                 <GameIcon :icon="icons[pin.event.kind] || 'inv_misc_map_01'" /><b v-if="pin.count > 1">{{ pin.count }}</b>
               </button>

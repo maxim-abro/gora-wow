@@ -32,7 +32,7 @@ local function flag(key, value, initial)
     if not initial and J[key] ~= nil and J[key] ~= value then
         if key == "dead" then
             if value then J.segment.deaths = J.segment.deaths + 1 end
-            J.record(value and "death" or "resurrect", nil, true)
+            J.record(value and "death" or "resurrect", { subzone = J.subzone }, true)
         else
             J.record(key, { active = value })
         end
@@ -76,6 +76,7 @@ J.on("PARTY_KILL", function(attackerGUID, targetGUID)
         recentKills[target] = now
     end
     counts.total = counts.total + 1
+    J.segment.killTimes[counts.total] = J.now()
     local attacker = read(attackerGUID)
     if not attacker then
         counts.unknown = counts.unknown + 1
@@ -93,7 +94,11 @@ local function point()
         if ok and info then maps[map] = read(info.name) end
     end
     local prev = J.lastPoint
-    if prev and prev.map == map and prev.x == x and prev.y == y then return end
+    -- Retain the last confirmed sample even during long stops before a loading screen.
+    if prev and prev.map == map and prev.x == x and prev.y == y then
+        prev.seenUntil = J.now()
+        return
+    end
     local p = { t = J.now(), map = map, x = x, y = y }
     if not prev or prev.map ~= map or math.abs(prev.x - x) + math.abs(prev.y - y) > 1600 then
         p.start = true

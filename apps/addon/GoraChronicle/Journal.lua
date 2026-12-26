@@ -93,7 +93,10 @@ function J.progress()
     local old = J.level
     J.level, J.xp, J.cap = level, xp, cap
     if old and level > old then
-        J.record("level", { previous = old, snapshot = J.snapshot() }, true)
+        J.record("level", {
+            previous = old, snapshot = J.snapshot(),
+            killsAtLevel = J.segment.kills and J.segment.kills.total,
+        }, true)
         J.defer("stats", J.sampleStats)
     end
 end
@@ -158,7 +161,10 @@ function J.begin(reload)
         startedAt = start, reload = reload, build = build, version = version, locale = GetLocale(),
         events = {}, route = {}, maps = {}, errors = {}, xpGained = 0, quests = 0, deaths = 0,
     }
-    if J.tracksKills then s.kills = { total = 0, personal = 0, unknown = 0 } end
+    if J.tracksKills then
+        s.kills = { total = 0, personal = 0, unknown = 0 }
+        s.killTimes = {}
+    end
     J.segment, c.segments[#c.segments + 1] = s, s
     J.bucket = 0
     J.try("progress", J.progress)

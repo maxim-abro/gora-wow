@@ -13,10 +13,13 @@ export interface Segment {
   initial: Snapshot
   final: Snapshot
   kills?: KillCounts
+  killTimes?: number[]
   events: (Moment & {
     snapshot?: Snapshot
     active?: boolean
     delta?: number
+    amount?: number
+    killsAtLevel?: number
     link?: string
   })[]
   route: RoutePoint[]
@@ -92,6 +95,10 @@ export function parseSave(bytes: Buffer): Record<string, Character> {
         const { total, personal, unknown } = s.kills
         check([total, personal, unknown].every(n => Number.isSafeInteger(n) && n >= 0))
         check(personal + unknown <= total)
+      }
+      if (s.killTimes) {
+        s.killTimes = sequence(s.killTimes)
+        check(s.killTimes.every(Number.isSafeInteger) && s.killTimes.length === s.kills?.total)
       }
       s.events = sequence(s.events)
       s.route = sequence(s.route)

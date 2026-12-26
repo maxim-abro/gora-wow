@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { cpSync, mkdtempSync, rmSync, writeFileSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { readChronicle, readRoute } from '../apps/web/server/utils/store.ts'
+import { readChronicle, readHeat, readRoute } from '../apps/web/server/utils/store.ts'
 import { parseSave } from '../apps/web/server/utils/savedVariables.ts'
 
 test('file import is idempotent and reload joins the correct character session', t => {
@@ -50,6 +50,10 @@ test('file import is idempotent and reload joins the correct character session',
   assert.equal(druid.armory.gear[16].bonuses.ITEM_MOD_STRENGTH_SHORT, 4)
   assert.equal(druid.armory.gear[16].id, 44)
   assert.equal(druid.highlights.find(e => e.kind === 'level').snapshot, undefined)
+  assert.deepEqual(druid.intervals[0].levels.map(l => l.xp), [100, 80])
+  assert.equal(druid.highlights.find(e => e.kind === 'death').aliveSeconds, druid.intervals[0].end - druid.start + 3)
+  assert.deepEqual(readHeat('absent', dir), [])
+  assert.equal(readHeat(warrior.character, dir)[0].seconds, warrior.duration)
   const path = readRoute(druid.id, dir)
   assert.equal(path.maps[1432], 'Лок Модан')
   assert.equal(path.route.length, druid.points)

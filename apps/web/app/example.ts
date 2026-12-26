@@ -41,7 +41,14 @@ function stats(...values: number[]) {
 export const example: Session[] = [
   {
     id: 'preview-1', character: 'example-druid', name: 'Лира', className: 'DRUID',
-    intervals: [{ start: first, end: first + 4920 }],
+    alive: 4920,
+    intervals: [{
+      start: first, end: first + 4920, xp: 12640, xpTicks: [[first + 1540, 1800], [first + 4100, 10840]], kills: 54,
+      levels: [
+        { level: 29, start: first, end: first + 1540, fromXP: 42500, toXP: 44300, xp: 1800, deaths: 0, kills: 15, completed: true, zone: 'Ясеневый лес' },
+        { level: 30, start: first + 1540, end: first + 4920, fromXP: 0, toXP: 10840, xp: 10840, deaths: 0, kills: 39, completed: false },
+      ],
+    }],
     level: 30, start: first, end: first + 4920, duration: 4920, xp: 12640,
     quests: 2, deaths: 0, gold: 5300, points: forest.length + barrens.length, events: 165, warnings: 0,
     zone: 'Степи', forms: { 'Облик кошки': 3000, 'Облик медведя': 1320, 'Обычный облик': 600 },
@@ -79,7 +86,11 @@ export const example: Session[] = [
   },
   {
     id: 'preview-2', character: 'example-warrior', name: 'Бран', className: 'WARRIOR',
-    intervals: [{ start: second, end: second + 2580 }],
+    alive: 1170,
+    intervals: [{
+      start: second, end: second + 2580, xp: 4120, xpTicks: [[second + 2100, 4120]], kills: 18,
+      levels: [{ level: 11, start: second, end: second + 2580, fromXP: 460, toXP: 4580, xp: 4120, deaths: 1, kills: 18, completed: false }],
+    }],
     level: 11, start: second, end: second + 2580, duration: 2580, xp: 4120,
     quests: 1, deaths: 1, gold: -1150, points: coast.length, events: 110, warnings: 0,
     zone: 'Дуротар', forms: { 'Боевая стойка': 2100, 'Оборонительная стойка': 480 },
@@ -103,7 +114,7 @@ export const example: Session[] = [
     },
     highlights: [
       at(coast, 0, { kind: 'zone' }), at(coast, 7, { kind: 'skill', name: 'Топоры', previous: 49, value: 55 }),
-      at(coast, 10, { kind: 'death' }), at(coast, 18, { kind: 'quest', id: 835, name: 'Обеспечение безопасного сообщения' }),
+      at(coast, 10, { kind: 'death', level: 11, aliveSeconds: 1330 }), at(coast, 18, { kind: 'quest', id: 835, name: 'Обеспечение безопасного сообщения' }),
     ],
   },
 ]

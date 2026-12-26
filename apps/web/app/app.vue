@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Chronicle, Session } from '../shared/journal'
+import type { Chronicle, Moment, Session } from '../shared/journal'
 import { example, paths } from './example'
 import { classIcon, classes, clock, day } from './format'
 
@@ -7,18 +7,36 @@ const { data, refresh, status, error } = await useFetch<Chronicle>('/api/chronic
 const pages = [
   { id: 'journal', name: 'Хроника', icon: 'inv_misc_book_07' },
   { id: 'map', name: 'Карта', icon: 'inv_misc_map_01' },
+  { id: 'progress', name: 'Прокачка', icon: 'achievement_guildperk_fasttrack' },
+  { id: 'deaths', name: 'Смерти', icon: 'inv_misc_bone_skull_01' },
+  { id: 'activity', name: 'Активность', icon: 'inv_misc_pocketwatch_01' },
   { id: 'armory', name: 'Оружейная', icon: 'inv_helmet_15' },
 ]
+const layers = [
+  { id: 'map', name: 'Маршрут' }, { id: 'heat', name: 'Тепловая карта' }, { id: 'skulls', name: 'Места смертей' },
+]
+const focusDeath = ref<{ character: string, event: Moment }>()
+const replay = ref<{ id: string, time: number }>()
 const section = ref('')
-const view = computed(() => section.value || 'journal')
+const view = computed(() => layers.some(l => l.id === section.value) ? 'map' : section.value || 'journal')
+const multiple = computed(() => ['journal', 'activity', 'deaths'].includes(view.value))
 const selected = ref('')
 const routeId = ref('')
 function navigate() {
   const hash = location.hash.slice(1)
-  section.value = pages.find(p => p.id === hash)?.id || ''
+  if (hash !== 'skulls') focusDeath.value = undefined
+  if (hash !== 'map') replay.value = undefined
+  section.value = [...pages, ...layers].find(p => p.id === hash)?.id || ''
   window.scrollTo(0, 0)
 }
-function showRoute(s: Session) {
+function showDeath(s: Session, event: Moment) {
+  selected.value = s.character
+  routeId.value = s.id
+  focusDeath.value = { character: s.character, event }
+  location.hash = 'skulls'
+}
+function showRoute(s: Session, time?: number) {
+  replay.value = time == null ? undefined : { id: s.id, time }
   selected.value = s.character
   routeId.value = s.id
   location.hash = 'map'
@@ -29,7 +47,7 @@ const demo = computed(() => !!section.value && !!data.value && !real.value.lengt
 const sessions = computed(() => demo.value ? example : real.value)
 const heroes = computed(() => sessions.value.filter(s => s.armory))
 const active = computed(() => heroes.value.find(s => s.character === selected.value)
-  ?? (view.value === 'journal' ? undefined : heroes.value[0]))
+  ?? (multiple.value ? undefined : heroes.value[0]))
 const filtered = computed(() => active.value
   ? sessions.value.filter(s => s.character === active.value?.character)
   : sessions.value)
@@ -108,7 +126,7 @@ async function update() {
           <button class="text-button" @click="commands?.showModal()">Команды аддона</button>
         </div>
         <nav class="tabs" aria-label="Персонажи">
-          <button v-if="view === 'journal'" :aria-pressed="!active" @click="selected = ''">
+          <button v-if="multiple" :aria-pressed="!active" @click="selected = ''">
             <GameIcon icon="inv_misc_book_07" />Все герои
           </button>
           <button v-for="s in heroes" :key="s.character" :aria-pressed="active?.character === s.character" @click="selected = s.character">
@@ -117,8 +135,18 @@ async function update() {
           </button>
         </nav>
         <CharacterArmory v-if="view === 'armory' && active" :key="active.character" :hero="active" />
-        <TravelMap v-else-if="view === 'map' && active" :key="active.character" v-model:route-id="routeId"
-          :sessions="filtered" :examples="demo ? paths : undefined" />
+        <template v-else-if="view === 'map' && active">
+          <nav class="layer-bar framed" aria-label="Режим карты">
+            <a v-for="layer in layers" :key="layer.id" :href="'#' + layer.id" :aria-current="section === layer.id ? 'page' : undefined">{{ layer.name }}</a>
+          </nav>
+          <TravelMap v-if="section === 'map'" :key="active.character" v-model:route-id="routeId" :replay="replay"
+            :sessions="filtered" :examples="demo ? paths : undefined" />
+          <AreaMap v-else :key="section + active.character" :sessions="filtered" :examples="demo ? paths : undefined"
+            :heat="section === 'heat'" :focus="focusDeath?.character === active.character ? focusDeath.event : undefined" @route="showRoute" />
+        </template>
+        <LevelHistory v-else-if="view === 'progress' && active" :hero="active" :sessions="filtered" :all="sessions" />
+        <DeathHistory v-else-if="view === 'deaths'" :sessions="filtered" :all="!active" @locate="showDeath" />
+        <ActivityCalendar v-else-if="view === 'activity'" :key="active?.character || 'all'" :sessions="filtered" />
         <SessionJournal v-else :key="active?.character || 'all'" :sessions="filtered" @route="showRoute" />
       </template>
       <div v-else-if="data" class="welcome">
